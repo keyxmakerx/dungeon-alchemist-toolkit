@@ -420,7 +420,7 @@ export class DALevelManager extends HandlebarsApplicationMixin(ApplicationV2) {
     picker.browse("").catch(() => { /* closed without a pick */ });
   }
 
-  /** Remove the selected floor after a confirm that says what stays behind. */
+  /** Remove the selected floor after a confirm that says what goes with it. */
   static async #onRemoveFloor() {
     const scene = this.scene;
     const id = this._selectedId;

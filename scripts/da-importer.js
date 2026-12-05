@@ -357,21 +357,20 @@ export async function importFolder({ source, path, bucket = "", pairs = null, ba
 
   // A floor picture with see-through parts expects the floors below to show
   // through it, which this importer doesn't set up yet (roofs excepted). Tell
-  // the GM where to set it rather than leave the gaps unexplained.
-  try {
-    const seeThrough = await _seeThroughFloors(floors, levels);
-    if (seeThrough.length) {
-      ui.notifications.warn(t("DAT.Importer.SeeThrough", { names: seeThrough.join(", ") }));
-    }
-  } catch (err) {
-    console.warn("[DA Importer] see-through check skipped:", err);
-  }
+  // the GM where to set it rather than leave the gaps unexplained. Not awaited:
+  // the scene is already made, and slow pictures must not hold up the caller.
+  _seeThroughFloors(floors, levels)
+    .then((names) => {
+      if (names.length) ui.notifications.warn(t("DAT.Importer.SeeThrough", { names: names.join(", ") }));
+    })
+    .catch((err) => console.warn("[DA Importer] see-through check skipped:", err));
   return scene;
 }
 
 /**
  * Names of the floors above the lowest whose still picture has see-through
  * parts and that aren't marked as roofs (a roof already shows the floor below).
+ * The lowest is found by elevation, since the import window can reorder heights.
  * JPEGs can't be see-through and videos aren't sampled, so neither is fetched.
  *
  * @param {object[]} floors  The imported floors (`media`, `_ov`).
@@ -379,16 +378,15 @@ export async function importFolder({ source, path, bucket = "", pairs = null, ba
  * @returns {Promise<string[]>}
  */
 async function _seeThroughFloors(floors, levels) {
-  const names = [];
-  for (let i = 1; i < floors.length; i++) {
-    const f = floors[i];
-    if (f._ov?.isRoof) continue;
+  const lowest = Math.min(...levels.map((l) => l.elevation.bottom));
+  const checks = floors.map(async (f, i) => {
+    if (levels[i].elevation.bottom === lowest || f._ov?.isRoof) return null;
     const ext = safeDecode(String(f.media).split(/[?#]/)[0]).split(".").pop().toLowerCase();
-    if (!["png", "webp"].includes(ext)) continue;
+    if (!["png", "webp"].includes(ext)) return null;
     const share = await _seeThroughShareOf(f.media);
-    if (share >= SEE_THROUGH_MIN) names.push(levels[i].name);
-  }
-  return names;
+    return share >= SEE_THROUGH_MIN ? levels[i].name : null;
+  });
+  return (await Promise.all(checks)).filter(Boolean);
 }
 
 /**
@@ -415,11 +413,16 @@ function _seeThroughShareOf(src) {
         const ctx = cv.getContext("2d");
         ctx.drawImage(img, 0, 0, w, h);
         resolve(seeThroughShare(ctx.getImageData(0, 0, w, h).data));
-      } catch (_) {
+      } catch (err) {
+        console.debug(`[DA Importer] see-through check could not read ${src}:`, err);
         resolve(0);
       }
     };
-    img.onerror = () => { clearTimeout(timer); resolve(0); };
+    img.onerror = () => {
+      clearTimeout(timer);
+      console.debug(`[DA Importer] see-through check could not load ${src}`);
+      resolve(0);
+    };
     img.src = src;
   });
 }

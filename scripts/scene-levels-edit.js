@@ -261,10 +261,9 @@ export function addLevel(scene, { name, src, height = 10 } = {}) {
 }
 
 /**
- * Remove a floor from the scene. Refuses to remove the last remaining floor. Note
- * this only drops the level entry (its background image); tokens/lights/walls/regions
- * the GM placed on that floor remain in the scene and may need manual cleanup — the
- * Level Manager warns about this before calling.
+ * Remove a floor from the scene. Refuses to remove the last remaining floor.
+ * Foundry's Level delete also deletes the tokens and placeables that exist only
+ * on that floor; the Level Manager says so before calling.
  *
  * @param {Scene} scene
  * @param {string} levelId
