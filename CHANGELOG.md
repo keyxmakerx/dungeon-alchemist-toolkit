@@ -35,6 +35,16 @@ update only when one is published.
 - **Small wall gaps are closed on import.** Wall ends a few pixels apart
   (up to an eighth of a grid square) are joined, so light and sight no longer
   leak through those corners.
+- **Choose what a floor's windows do**, in the Level Manager's floor panel:
+  see-through (as exported), up close (only a token within one grid square
+  sees in), solid, or shutters (a closed door over each window that players
+  open like any other). It changes the windows selected on the map with
+  Foundry's wall tools, or the whole floor when none are. Dungeon Alchemist
+  exports fences and railings the same way as windows, so select around them
+  to leave them as they are. New imports remember which walls are windows.
+- **Weather stays off floors with a floor above them.** Each one gets
+  Foundry's own "suppress weather" area, kept up to date as floors are added,
+  removed, moved or given new heights. The top floor stays open to the sky.
 - The import window's floors can be reordered from the keyboard.
 
 ## [Fixed]
