@@ -25,7 +25,7 @@ the release. Never publish without the maintainer's go-ahead.
 - `lang/en.json` — all user-facing strings; add new keys here, not literals.
 - `test/*.test.mjs` — the automated tests, for the pure logic: folder→floor
   grouping, the wall mapping and joining of near-touching wall ends, what a
-  window does, floor naming and heights, the side view of the building, what a folder drop is,
+  window does, which floors keep weather off, floor naming and heights, the side view of the building, what a folder drop is,
   floor editing against a stand-in Scene (with Regions following a moved
   floor), re-wiring a stair link, and spotting export data or see-through
   floors the importer doesn't handle yet.

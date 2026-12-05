@@ -47,6 +47,8 @@
   "DAT.Windows.ShuttersHint": "A closed door over each window. Players open it like any door.",
   "DAT.Windows.Done": "Windows changed: {count}.",
   "DAT.Windows.Failed": "The windows were not changed ({error}).",
+  "DAT.Sky.RegionName": "Roof over {floor}",
+  "DAT.Sky.Failed": "The floors changed, but which floors keep weather off was not updated ({error}).",
   "DAT.Dash.AddStairsHere": "Add stairs here",
   "DAT.Dash.AddFloor": "Add a floor",
   "DAT.Dash.AddFloorHint": "Add a new floor from a picture or video file",

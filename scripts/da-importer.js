@@ -14,6 +14,7 @@ import { collectFloorPairs, distinctMapStems, mapName, isVideoPath, toKebab, saf
 import { unknownExportKeys, seeThroughShare, SEE_THROUGH_MIN } from "./export-check.js";
 import { joinWallEnds, joinTolerance } from "./wall-joins.js";
 import { isSeeThroughBarrier, WINDOW_FLAG } from "./windows.js";
+import { syncSkyCover } from "./scene-levels-edit.js";
 
 // Folder-to-floor grouping lives in floor-grouping.js; re-exported for
 // floor-rows.js (isVideoPath) and importer-dialog.js (collectFloorPairs).
@@ -362,6 +363,9 @@ export async function importFolder({ source, path, bucket = "", pairs = null, ba
   const createdLights = scene.lights?.size ?? 0;
   console.log(`[DA Importer] scene created: ${createdLevels} levels, ${createdWalls} walls, ${createdLights} lights`);
   ui.notifications.info(t("DAT.Importer.Created", { name: scene.name, levels: createdLevels, walls: createdWalls, lights: createdLights }));
+
+  // Not awaited for the same reason as below; syncSkyCover warns on its own.
+  syncSkyCover(scene).catch(() => {});
 
   // A floor picture with see-through parts expects the floors below to show
   // through it, which this importer doesn't set up yet (roofs excepted). Tell
