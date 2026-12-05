@@ -271,11 +271,12 @@ export async function importFolder({ source, path, bucket = "", pairs = null, ba
     const elevation = levels[i].elevation.bottom;
     // _mapWall/_mapLight return null for malformed DA data; skip nulls so one bad
     // wall or light can't fail the entire Scene.create and lose every floor.
-    for (const w of (f.data.walls ?? [])) {
+    // A walls or lights entry that isn't a list counts as none, for the same reason.
+    for (const w of (Array.isArray(f.data.walls) ? f.data.walls : [])) {
       const wall = _mapWall(w, levelId, doorTexture, doorSound);
       if (wall) walls.push(wall);
     }
-    for (const l of (f.data.lights ?? [])) {
+    for (const l of (Array.isArray(f.data.lights) ? f.data.lights : [])) {
       const light = _mapLight(l, levelId, elevation);
       if (light) lights.push(light);
     }
