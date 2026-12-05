@@ -46,6 +46,11 @@ no-ops for a non-GM caller.
   toggle is on. Its pure wall mapping (`_senseEnum`, `_mapWall`: DA's one
   `sense` value drives both sight and light; door and secret door are kept)
   is covered by `test/da-importer-sense.test.mjs`.
+- `wall-joins.js` — pure: before walls are mapped, wall ends closer than an
+  eighth of a grid square (at most 10 px) are moved onto one shared point, so
+  corners Dungeon Alchemist leaves a few pixels open don't leak light or
+  sight. The point most walls already share wins; a wall never loses its
+  length. Covered by `test/wall-joins.test.mjs`, including the sample inn.
 - `export-check.js` — pure: which export keys the importer doesn't read
   (`unknownExportKeys`) and how see-through a floor picture is
   (`seeThroughShare`). After an import, `da-importer.js` warns about both: data
@@ -120,7 +125,13 @@ dropped floors:
 - Covered by `test/scene-levels-edit.test.mjs` against a stand-in Scene.
 
 Regions/portals bind to a floor by its Level `_id`, so renaming or
-re-elevating a floor keeps its stairs attached.
+re-elevating a floor keeps its stairs attached. A Region also keeps its own
+elevation, so when `updateLevel` or `moveLevel` changes a floor's range, the
+Regions bound to that floor alone move with it (`region-bands.js`, pure,
+`test/region-bands.test.mjs`); one spanning several floors or reaching
+outside the floor is left as set. In the Level Manager, a height box typed
+past the other one carries it along, keeping the floor's thickness
+(`heightsAfterEdit` in `floor-naming.js`).
 
 ## Stairs / portals (`scripts/portal/`)
 
@@ -136,7 +147,12 @@ supplies what native lacks — linking, a list to manage them, and overlays.
   (cross-level, confirm), `teleport` (same-level, confirm), `trap` (hidden,
   silent, one-way). A link is stamped as a
   `flags["dungeon-alchemist-toolkit"].portal` object (`{linkId, label, mode,
-  role}`) on each participating Region. Also handles adoption
+  role, twoWay}`) on each participating Region. Re-wiring a link (Edit, Add
+  floor) follows `link-rules.js` (pure, `test/link-rules.test.mjs`): the
+  entrance goes first, a link keeps its direction (read from `twoWay`, or
+  from its ends' behaviors on a link made before that was stored), and only
+  a trap's entrance is forced hidden, so an end the GM hid stays hidden.
+  `createLinkedStairs` removes the ends it made if joining them fails. Also handles adoption
   (`adoptLegacyRegion`) of areas made by the retired `changeLevel` region
   tool, and
   `unlinkDeletedPortal`, which the active GM runs on `deleteRegion` to take a

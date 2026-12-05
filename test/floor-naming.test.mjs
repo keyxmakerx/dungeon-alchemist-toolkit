@@ -6,7 +6,7 @@
  *   Run:  node test/floor-naming.test.mjs
  */
 
-import { floorKind, floorRange } from "../scripts/floor-naming.js";
+import { floorKind, floorRange, heightsAfterEdit } from "../scripts/floor-naming.js";
 
 let passed = 0, failed = 0;
 function check(label, cond, detail = "") {
@@ -46,6 +46,21 @@ console.log("B: heights");
   for (let i = 1; i < floors.length; i++) if (!(floors[i - 1].top < floors[i].bottom)) clean = false;
   check("no two floors share a height", clean, JSON.stringify(floors));
   check("every floor's bottom is below its top", floors.every((f) => f.bottom < f.top));
+}
+
+console.log("D: editing one height box at a time");
+{
+  const saved = { bottom: 0, top: 10 };
+  const fmt = (r) => (r ? `${r.bottom}..${r.top}` : "null");
+  check("a range that already works is kept", fmt(heightsAfterEdit({ bottom: 2, top: 8 }, "bottom", saved)) === "2..8");
+  check("raising the bottom past the top carries the top up, same thickness",
+    fmt(heightsAfterEdit({ bottom: 20, top: 10 }, "bottom", saved)) === "20..30");
+  check("a bottom typed equal to the top also carries it", fmt(heightsAfterEdit({ bottom: 10, top: 10 }, "bottom", saved)) === "10..20");
+  check("lowering the top under the bottom carries the bottom down",
+    fmt(heightsAfterEdit({ bottom: 0, top: -5 }, "top", saved)) === "-15..-5");
+  check("an empty box can't be saved", heightsAfterEdit({ bottom: NaN, top: 10 }, "bottom", saved) === null);
+  check("a saved range that is broken falls back to a thickness of 1",
+    fmt(heightsAfterEdit({ bottom: 5, top: 5 }, "bottom", { bottom: 3, top: 3 })) === "5..6");
 }
 
 console.log(`\n${passed} passed, ${failed} failed`);

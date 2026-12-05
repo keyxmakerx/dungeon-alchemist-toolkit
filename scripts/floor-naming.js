@@ -40,3 +40,25 @@ export function floorRange(index, groundIndex, height) {
   if (k > 0) return { bottom: k * h + 1, top: (k + 1) * h };
   return { bottom: k * h, top: (k + 1) * h - 1 };
 }
+
+/**
+ * The range to save after one height box is edited. Each box saves on its own,
+ * so raising a floor by typing the new bottom first would briefly put the
+ * bottom above the old top. Instead the other end moves with it and the floor
+ * keeps its thickness; the second box can then be typed as usual.
+ *
+ * @param {{bottom:number, top:number}} typed    Both boxes as they now read.
+ * @param {"bottom"|"top"} changed               The box that was edited.
+ * @param {{bottom:number, top:number}} saved    The range before the edit.
+ * @returns {{bottom:number, top:number}|null}   null when it can't be saved.
+ */
+export function heightsAfterEdit(typed, changed, saved) {
+  const { bottom, top } = typed ?? {};
+  if (!Number.isFinite(bottom) || !Number.isFinite(top)) return null;
+  if (bottom < top) return { bottom, top };
+  const thick = Number.isFinite(saved?.top) && Number.isFinite(saved?.bottom) && saved.top > saved.bottom
+    ? saved.top - saved.bottom : 1;
+  if (changed === "bottom") return { bottom, top: bottom + thick };
+  if (changed === "top") return { bottom: top - thick, top };
+  return null;
+}

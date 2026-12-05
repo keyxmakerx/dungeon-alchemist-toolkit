@@ -12,6 +12,7 @@ import { FLOOR_HEIGHT, MODULE_ID, TODO_FLAG } from "./constants.js";
 import { requireGM, t } from "./util.js";
 import { collectFloorPairs, distinctMapStems, mapName, isVideoPath, toKebab, safeDecode } from "./floor-grouping.js";
 import { unknownExportKeys, seeThroughShare, SEE_THROUGH_MIN } from "./export-check.js";
+import { joinWallEnds, joinTolerance } from "./wall-joins.js";
 
 // Folder-to-floor grouping lives in floor-grouping.js; re-exported for
 // floor-rows.js (isVideoPath) and importer-dialog.js (collectFloorPairs).
@@ -273,6 +274,9 @@ export async function importFolder({ source, path, bucket = "", pairs = null, ba
 
   const walls = [];
   const lights = [];
+  // Wall ends a few pixels apart leak light and sight in Foundry; join them.
+  const tolerance = joinTolerance(sceneGrid);
+  let endsJoined = 0;
   floors.forEach((f, i) => {
     const levelId = levels[i]._id;
     // Stamp lights at the level's resolved bottom (which honors per-level
@@ -281,7 +285,9 @@ export async function importFolder({ source, path, bucket = "", pairs = null, ba
     // _mapWall/_mapLight return null for malformed DA data; skip nulls so one bad
     // wall or light can't fail the entire Scene.create and lose every floor.
     // A walls or lights entry that isn't a list counts as none, for the same reason.
-    for (const w of (Array.isArray(f.data.walls) ? f.data.walls : [])) {
+    const joined = joinWallEnds(Array.isArray(f.data.walls) ? f.data.walls : [], tolerance);
+    endsJoined += joined.joined;
+    for (const w of joined.walls) {
       const wall = _mapWall(w, levelId, doorTexture, doorSound);
       if (wall) walls.push(wall);
     }
@@ -290,7 +296,7 @@ export async function importFolder({ source, path, bucket = "", pairs = null, ba
       if (light) lights.push(light);
     }
   });
-  console.log(`[DA Importer] built ${levels.length} levels, ${walls.length} walls, ${lights.length} lights`);
+  console.log(`[DA Importer] built ${levels.length} levels, ${walls.length} walls, ${lights.length} lights; joined ${endsJoined} wall ends within ${tolerance}px`);
 
   const sceneData = {
     name: stem || "Dungeon Alchemist Map",

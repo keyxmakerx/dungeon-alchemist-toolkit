@@ -289,7 +289,7 @@ export async function startAddStairs(scene = canvas?.scene, { mode = "stairs", l
     const segments = captured.map((c) => ({ x: c.rect.x, y: c.rect.y, width: c.rect.width, height: c.rect.height, levelId: c.levelId }));
     if (existingLinkId) {
       // Add the new floor(s) to the existing link and re-mesh (existing + new).
-      const added = await addPortalsToLink(scene, existingLinkId, segments, { twoWay });
+      const added = await addPortalsToLink(scene, existingLinkId, segments);
       ui.notifications.info(t("DAT.Stairs.FloorsAdded", { count: added?.length ?? 0 }));
     } else {
       const regions = await createLinkedStairs({ scene, mode, label, twoWay, segments });

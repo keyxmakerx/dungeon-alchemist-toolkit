@@ -14,9 +14,11 @@ build step and no CI.
 - `styles/module.css` — all module CSS (widgets don't use separate files).
 - `lang/en.json` — all user-facing strings; add new keys here, not literals.
 - `test/*.test.mjs` — the automated tests, for the pure logic: folder→floor
-  grouping, the wall mapping, floor naming and heights, the side view of the
-  building, what a folder drop is, floor editing against a stand-in Scene, and
-  spotting export data or see-through floors the importer doesn't handle yet.
+  grouping, the wall mapping and joining of near-touching wall ends, floor
+  naming and heights, the side view of the building, what a folder drop is,
+  floor editing against a stand-in Scene (with Regions following a moved
+  floor), re-wiring a stair link, and spotting export data or see-through
+  floors the importer doesn't handle yet.
 - `assets/demo/` — sample Dungeon Alchemist export used in the README preview.
 
 ## Checking a change

@@ -17,6 +17,7 @@
 import { MODULE_ID, PORTAL_FLAG, FLOOR_HEIGHT } from "../constants.js";
 import { getSceneLevels } from "../levels.js";
 import { requireGM, t } from "../util.js";
+import { entranceFirst, linkLeadsBack, hiddenChange } from "./link-rules.js";
 
 /**
  * Mode presets — map the friendly mode to native `teleportToken` config + look.
@@ -232,7 +233,7 @@ function buildPortalRegionData({ scene, x, y, width, height, levelId, flag, colo
     name: level?.name || flag.label || "Portal",
     color,
     elevation: { bottom, top },
-    levels: levelId ? [levelId] : [],
+    levels: level?._id ? [level._id] : [],
     // visibility omitted -> inherit the v14 default; `hidden` controls player visibility.
     highlightMode: "shapes",
     hidden: !!hidden,
@@ -362,8 +363,10 @@ export async function bindPortals({ regions, mode = "stairs", label = "Stairs", 
   for (let i = 0; i < regions.length; i++) {
     const region = regions[i];
     const isEntrance = i === 0;
-    await region.setFlag(MODULE_ID, PORTAL_FLAG, { linkId, label, mode, role: isEntrance ? "entrance" : "destination" });
-    try { await region.update({ color: preset.color, hidden: !!(preset.hidden && isEntrance) }); } catch (_) { /* non-fatal */ }
+    const previous = getPortalFlag(region);
+    await region.setFlag(MODULE_ID, PORTAL_FLAG, { linkId, label, mode, role: isEntrance ? "entrance" : "destination", twoWay: bidirectional });
+    // Only a trap decides visibility; an end the GM hid by hand stays hidden.
+    try { await region.update({ color: preset.color, ...hiddenChange({ mode, isEntrance, previous }) }); } catch (_) { /* non-fatal */ }
     // Full mesh when two-way: every end reaches every OTHER end, so a spiral
     // staircase's floors all interconnect (from any floor, pick any other). One-way
     // (trap): only the entrance reaches the rest. For 2 ends this is unchanged.
@@ -416,7 +419,13 @@ export async function createLinkedStairs({ scene, segments, mode = "stairs", lab
   const regions = await scene.createEmbeddedDocuments("Region", regionData);
   if (!regions?.length) throw new Error("Region creation returned no documents.");
 
-  await bindPortals({ regions, mode, label, twoWay });
+  // Ends that couldn't be joined would sit on the map doing nothing; take them away.
+  try {
+    await bindPortals({ regions, mode, label, twoWay });
+  } catch (err) {
+    try { await scene.deleteEmbeddedDocuments("Region", regions.map((r) => r.id)); } catch (_) { /* the first error is the one to report */ }
+    throw err;
+  }
   return regions;
 }
 
@@ -431,12 +440,20 @@ export async function createLinkedStairs({ scene, segments, mode = "stairs", lab
  * @param {{twoWay?:boolean}} [opts]
  * @returns {Promise<RegionDocument[]>} the newly created regions
  */
-export async function addPortalsToLink(scene, linkId, segments, { twoWay = true } = {}) {
+export async function addPortalsToLink(scene, linkId, segments, { twoWay } = {}) {
   if (!requireGM()) return null;
   if (!scene) throw new Error("No scene provided.");
   if (!Array.isArray(segments) || !segments.length) throw new Error("No floors to add.");
-  const existing = getScenePortals(scene).filter((e) => e.portal?.linkId === linkId).map((e) => e.region);
+  const existing = entranceFirst(
+    getScenePortals(scene).filter((e) => e.portal?.linkId === linkId).map((e) => e.region),
+    getPortalFlag
+  );
   if (!existing.length) throw new Error("That stair link no longer exists.");
+  // A new floor joins the link as it is: a one-way link stays one-way.
+  const leadsBack = typeof twoWay === "boolean" ? twoWay : linkLeadsBack(existing.map((r) => ({
+    flag: getPortalFlag(r),
+    behaviorTypes: getRegionBehaviors(r).map((b) => b?.type)
+  })));
   const first = getPortalFlag(existing[0]) ?? {};
   const mode = first.mode || "stairs";
   const label = first.label || "Stairs";
@@ -453,8 +470,9 @@ export async function addPortalsToLink(scene, linkId, segments, { twoWay = true 
   );
   const created = await scene.createEmbeddedDocuments("Region", regionData);
   if (!created?.length) throw new Error("Region creation returned no documents.");
-  // Re-bind existing + new so every floor meshes to every other (two-way).
-  await bindPortals({ regions: [...existing, ...created], mode, label, twoWay });
+  // Re-bind existing + new: two-way meshes every floor to every other, one-way
+  // has the entrance lead to all of them.
+  await bindPortals({ regions: [...existing, ...created], mode, label, twoWay: leadsBack });
   return created;
 }
 
