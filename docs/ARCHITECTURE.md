@@ -62,10 +62,10 @@ no-ops for a non-GM caller.
   `test/windows.test.mjs`.
 - `sky-cover.js` — pure: which floors keep weather off. Every floor with
   another floor above it gets one native Region bound to it alone, spanning the
-  scene, with Foundry's own `suppressWeather` behavior and flagged
+  scene, covering the whole canvas, with Foundry's own `suppressWeather` behavior and flagged
   `SKY_COVER_FLAG`; the top floor stays open to the sky. `syncSkyCover` in
   `scene-levels-edit.js` keeps them in step after an import and after a floor
-  is added, removed or moved, then calls `Hooks.callAll("skyCoverChanged",
+  is added, removed, moved or given new heights, then calls `Hooks.callAll("skyCoverChanged",
   scene)`. Weather modules (Foundry's own, Chronicle Sync's edge weather) read
   the Regions themselves; the hook is only a nudge to look again. A Region the
   GM reshaped keeps its shape; one the GM drew is never touched. Covered by

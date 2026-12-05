@@ -128,8 +128,9 @@ export async function syncSkyCover(scene) {
   try {
     const coll = scene.regions;
     const regions = (coll?.contents ?? Array.from(coll?.values?.() ?? coll ?? [])).map((r) => r.toObject?.() ?? r);
-    const dims = scene.dimensions?.sceneRect;
-    const rect = dims ? { x: dims.x, y: dims.y, width: dims.width, height: dims.height }
+    // The whole canvas, padding included, so weather drawn there is covered too.
+    const dims = scene.dimensions;
+    const rect = dims?.width ? { x: 0, y: 0, width: dims.width, height: dims.height }
       : { x: 0, y: 0, width: scene.width ?? 0, height: scene.height ?? 0 };
     const { create, remove } = skyCoverPlan(getSceneLevels(scene).map(levelToObject), regions, rect, {
       moduleId: MODULE_ID,
@@ -142,6 +143,16 @@ export async function syncSkyCover(scene) {
     console.error("[DA Toolkit] could not update which floors have a roof:", err);
     ui.notifications?.warn?.(t("DAT.Sky.Failed", { error: err.message }));
   }
+}
+
+/**
+ * `syncSkyCover` taken in turn with the other floor edits, for callers outside
+ * them (the importer), so two syncs never read the same Regions at once.
+ *
+ * @param {Scene} scene
+ */
+export function queueSkyCover(scene) {
+  return enqueue(() => syncSkyCover(scene));
 }
 
 /** A floor's elevation range as plain numbers. */
@@ -204,7 +215,11 @@ export function updateLevel(scene, levelId, patch = {}) {
     if (Object.keys(change).length === 1) return true;     // idempotent — nothing to write
     const from = bandOf(target);
     const ok = await updateLevels(scene, [change], `updateLevel ${levelId}`);
-    if (ok && change.elevation) await followRegions(scene, [{ levelId, from, to: change.elevation }]);
+    if (ok && change.elevation) {
+      await followRegions(scene, [{ levelId, from, to: change.elevation }]);
+      // New heights can change which floor is on top.
+      await syncSkyCover(scene);
+    }
     return ok;
   });
 }

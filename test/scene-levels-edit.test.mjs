@@ -49,6 +49,9 @@ function roofStore() {
       regions.push(...made);
       return made;
     },
+    async update(changes) {
+      for (const c of changes) Object.assign(regions.find((r) => r._id === c._id), structuredClone(c));
+    },
     async remove(ids) { for (const id of ids) regions.splice(regions.findIndex((r) => r._id === id), 1); }
   };
 }
@@ -74,6 +77,7 @@ function embeddedScene() {
       if (data.initialLevel) this._source.initialLevel = data.initialLevel;
     },
     async updateEmbeddedDocuments(type, changes) {
+      if (type === "Region") return roof.update(changes);
       calls.push(["updateEmbedded", type, changes]);
       for (const c of changes) {
         const d = docs.find((x) => x._id === c._id);
@@ -245,6 +249,8 @@ console.log("G: floors with a floor above keep weather off");
   check("adding a floor on top covers the old top floor", covered() === ["a", "b", "c"].sort().join(), covered());
   await removeLevel(scene, added);
   check("removing the top floor opens the floor below to the sky again", covered() === "a,b", covered());
+  await updateLevel(scene, "a", { bottom: 40, top: 50 });
+  check("raising the ground floor above the rest moves the open sky to it", covered() === "b,c", covered());
   delete globalThis.Hooks;
 }
 
