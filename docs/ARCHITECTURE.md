@@ -51,6 +51,25 @@ no-ops for a non-GM caller.
   corners Dungeon Alchemist leaves a few pixels open don't leak light or
   sight. The point most walls already share wins; a wall never loses its
   length. Covered by `test/wall-joins.test.mjs`, including the sample inn.
+- `windows.js` — pure: what a window does. Dungeon Alchemist exports windows,
+  fences and railings alike as walls that stop movement but not sight; the
+  importer flags them (`WINDOW_FLAG`) so one the GM makes solid is still known.
+  The four choices only set Foundry's own wall fields: see-through, up close
+  (proximity sight, one grid square), solid, or shutters (a closed Foundry door
+  over the window, flagged `SHUTTER_FLAG`). `windows-apply.js` writes a choice
+  for the Level Manager's window row, to the windows selected on the map with
+  Foundry's wall tools or else the whole floor. Covered by
+  `test/windows.test.mjs`.
+- `sky-cover.js` — pure: which floors keep weather off. Every floor with
+  another floor above it gets one native Region bound to it alone, spanning the
+  scene, covering the whole canvas, with Foundry's own `suppressWeather` behavior and flagged
+  `SKY_COVER_FLAG`; the top floor stays open to the sky. `syncSkyCover` in
+  `scene-levels-edit.js` keeps them in step after an import and after a floor
+  is added, removed, moved or given new heights, then calls `Hooks.callAll("skyCoverChanged",
+  scene)`. Weather modules (Foundry's own, Chronicle Sync's edge weather) read
+  the Regions themselves; the hook is only a nudge to look again. A Region the
+  GM reshaped keeps its shape; one the GM drew is never touched. Covered by
+  `test/sky-cover.test.mjs` and section G of `test/scene-levels-edit.test.mjs`.
 - `export-check.js` — pure: which export keys the importer doesn't read
   (`unknownExportKeys`) and how see-through a floor picture is
   (`seeThroughShare`). After an import, `da-importer.js` warns about both: data

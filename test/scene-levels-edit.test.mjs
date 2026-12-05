@@ -23,7 +23,7 @@ globalThis.foundry = {
 };
 
 const { getInitialLevelId, getCurrentLevelId } = await import("../scripts/levels.js");
-const { updateLevel, moveLevel, setStartLevel, replaceLevelImage, addLevel, removeLevel } =
+const { updateLevel, moveLevel, setStartLevel, replaceLevelImage, addLevel, removeLevel, syncSkyCover } =
   await import("../scripts/scene-levels-edit.js");
 
 let passed = 0, failed = 0;
@@ -36,13 +36,36 @@ const floor = (id, name, bottom, top, sort) => ({
   _id: id, name, elevation: { bottom, top }, background: { src: `${id}.webp`, color: "#000000" }, sort
 });
 
+/**
+ * The "suppress weather" Regions syncSkyCover keeps, held apart from the floor
+ * calls so the floor checks below stay exact.
+ */
+function roofStore() {
+  const regions = [];
+  return {
+    regions,
+    async create(data) {
+      const made = data.map((d) => ({ ...structuredClone(d), _id: `roof${nextId++}` }));
+      regions.push(...made);
+      return made;
+    },
+    async update(changes) {
+      for (const c of changes) Object.assign(regions.find((r) => r._id === c._id), structuredClone(c));
+    },
+    async remove(ids) { for (const id of ids) regions.splice(regions.findIndex((r) => r._id === id), 1); }
+  };
+}
+
 /** A scene whose floors are embedded Level documents, as on Foundry v14. */
 function embeddedScene() {
   const docs = [floor("a", "Ground", 0, 10, 0), floor("b", "Upper", 11, 20, 1), floor("c", "Attic", 21, 30, 2)]
     .map((d) => ({ ...d, id: d._id, toObject() { const { toObject, id, ...rest } = this; return structuredClone(rest); } }));
   const calls = [];
+  const roof = roofStore();
   const scene = {
     constructor: { metadata: { embedded: { Level: "levels" } } },
+    regions: { get contents() { return roof.regions; } },
+    roof,
     levels: { get contents() { return docs; } },
     _source: { initialLevel: "a" },
     // v14 hands the start floor back as the Level itself, not its id.
@@ -54,6 +77,7 @@ function embeddedScene() {
       if (data.initialLevel) this._source.initialLevel = data.initialLevel;
     },
     async updateEmbeddedDocuments(type, changes) {
+      if (type === "Region") return roof.update(changes);
       calls.push(["updateEmbedded", type, changes]);
       for (const c of changes) {
         const d = docs.find((x) => x._id === c._id);
@@ -64,6 +88,7 @@ function embeddedScene() {
       }
     },
     async createEmbeddedDocuments(type, data) {
+      if (type === "Region") return roof.create(data);
       calls.push(["createEmbedded", type, data]);
       return data.map((d) => {
         const doc = { ...d, _id: `made${nextId}`, id: `made${nextId++}`, toObject() { return structuredClone({ ...d, _id: this._id }); } };
@@ -72,6 +97,7 @@ function embeddedScene() {
       });
     },
     async deleteEmbeddedDocuments(type, ids) {
+      if (type === "Region") return roof.remove(ids);
       calls.push(["deleteEmbedded", type, ids]);
       for (const id of ids) docs.splice(docs.findIndex((d) => d._id === id), 1);
     }
@@ -81,9 +107,14 @@ function embeddedScene() {
 
 /** An older-shaped scene: floors are one plain array written back whole. */
 function arrayScene() {
+  const roof = roofStore();
   const scene = {
     levels: [floor("a", "Ground", 0, 10, 0), floor("b", "Upper", 11, 20, 1)],
     initialLevel: "a",
+    regions: { get contents() { return roof.regions; } },
+    roof,
+    createEmbeddedDocuments: (type, data) => roof.create(data),
+    deleteEmbeddedDocuments: (type, ids) => roof.remove(ids),
     async update(data) {
       if (data.levels) this.levels = data.levels;
       if (data.initialLevel) this.initialLevel = data.initialLevel;
@@ -201,6 +232,26 @@ console.log("F: stairs on a floor move with it when its height changes");
   const before = scene.calls.length;
   await updateLevel(scene, "b", { name: "Loft" });
   check("a rename doesn't touch any region", scene.calls.slice(before).every((c) => c[1] !== "Region"));
+}
+
+console.log("G: floors with a floor above keep weather off");
+{
+  const { scene } = embeddedScene();
+  const covered = () => scene.roof.regions.map((r) => r.levels[0]).sort().join();
+  const nudges = [];
+  globalThis.Hooks = { callAll: (name, sc) => nudges.push([name, sc === scene]) };
+  await syncSkyCover(scene);
+  check("an imported three-floor building covers the two lower floors", covered() === "a,b", covered());
+  check("weather modules are nudged once", nudges.length === 1 && nudges[0][0] === "skyCoverChanged" && nudges[0][1]);
+  await syncSkyCover(scene);
+  check("syncing again changes nothing and stays quiet", covered() === "a,b" && nudges.length === 1);
+  const added = await addLevel(scene, { name: "Roof garden" });
+  check("adding a floor on top covers the old top floor", covered() === ["a", "b", "c"].sort().join(), covered());
+  await removeLevel(scene, added);
+  check("removing the top floor opens the floor below to the sky again", covered() === "a,b", covered());
+  await updateLevel(scene, "a", { bottom: 40, top: 50 });
+  check("raising the ground floor above the rest moves the open sky to it", covered() === "b,c", covered());
+  delete globalThis.Hooks;
 }
 
 console.log(`\n${failed === 0 ? "ALL PASS" : "FAILURES"}: ${passed} passed, ${failed} failed`);

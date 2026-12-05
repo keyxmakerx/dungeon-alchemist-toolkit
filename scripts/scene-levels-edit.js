@@ -16,6 +16,8 @@
 import { getSceneLevels, getInitialLevelId } from "./levels.js";
 import { requireGM, t } from "./util.js";
 import { regionBandChanges } from "./region-bands.js";
+import { skyCoverPlan } from "./sky-cover.js";
+import { MODULE_ID } from "./constants.js";
 
 /**
  * Serializes level writes: each task reads the current levels before it
@@ -113,6 +115,46 @@ async function followRegions(scene, moves) {
   }
 }
 
+/**
+ * Keep weather off every floor that has another floor above it, with native
+ * "suppress weather" Regions (`sky-cover.js`). Called after anything that
+ * changes which floor is on top. A failure leaves the floors as edited and
+ * only warns, since weather is decoration.
+ *
+ * @param {Scene} scene
+ */
+export async function syncSkyCover(scene) {
+  if (!globalThis.game?.user?.isGM || !scene) return;
+  try {
+    const coll = scene.regions;
+    const regions = (coll?.contents ?? Array.from(coll?.values?.() ?? coll ?? [])).map((r) => r.toObject?.() ?? r);
+    // The whole canvas, padding included, so weather drawn there is covered too.
+    const dims = scene.dimensions;
+    const rect = dims?.width ? { x: 0, y: 0, width: dims.width, height: dims.height }
+      : { x: 0, y: 0, width: scene.width ?? 0, height: scene.height ?? 0 };
+    const { create, remove } = skyCoverPlan(getSceneLevels(scene).map(levelToObject), regions, rect, {
+      moduleId: MODULE_ID,
+      nameFor: (name) => t("DAT.Sky.RegionName", { floor: name || t("DAT.Dash.UnnamedFloor") })
+    });
+    if (remove.length) await scene.deleteEmbeddedDocuments("Region", remove);
+    if (create.length) await scene.createEmbeddedDocuments("Region", create);
+    if (remove.length || create.length) globalThis.Hooks?.callAll?.("skyCoverChanged", scene);
+  } catch (err) {
+    console.error("[DA Toolkit] could not update which floors have a roof:", err);
+    ui.notifications?.warn?.(t("DAT.Sky.Failed", { error: err.message }));
+  }
+}
+
+/**
+ * `syncSkyCover` taken in turn with the other floor edits, for callers outside
+ * them (the importer), so two syncs never read the same Regions at once.
+ *
+ * @param {Scene} scene
+ */
+export function queueSkyCover(scene) {
+  return enqueue(() => syncSkyCover(scene));
+}
+
 /** A floor's elevation range as plain numbers. */
 const bandOf = (l) => ({ bottom: l?.elevation?.bottom ?? 0, top: l?.elevation?.top ?? 0 });
 
@@ -173,7 +215,11 @@ export function updateLevel(scene, levelId, patch = {}) {
     if (Object.keys(change).length === 1) return true;     // idempotent — nothing to write
     const from = bandOf(target);
     const ok = await updateLevels(scene, [change], `updateLevel ${levelId}`);
-    if (ok && change.elevation) await followRegions(scene, [{ levelId, from, to: change.elevation }]);
+    if (ok && change.elevation) {
+      await followRegions(scene, [{ levelId, from, to: change.elevation }]);
+      // New heights can change which floor is on top.
+      await syncSkyCover(scene);
+    }
     return ok;
   });
 }
@@ -209,6 +255,7 @@ export function moveLevel(scene, levelId, dir) {
         { levelId: a._id, from: bandOf(a), to: bandOf(b) },
         { levelId: b._id, from: bandOf(b), to: bandOf(a) }
       ]);
+      await syncSkyCover(scene);
     }
     return ok;
   });
@@ -282,7 +329,7 @@ export function addLevel(scene, { name, src, height = 10 } = {}) {
       sort: levels.length,
       flags: {}
     };
-    return attempt("addLevel", async () => {
+    const added = await attempt("addLevel", async () => {
       if (hasEmbeddedLevels(scene)) {
         const created = await scene.createEmbeddedDocuments("Level", [newLevel]);
         return created?.[0]?.id ?? false;
@@ -291,6 +338,8 @@ export function addLevel(scene, { name, src, height = 10 } = {}) {
       await writeLevelsArray(scene, [...levels, withId]);
       return withId._id;
     });
+    if (added) await syncSkyCover(scene);
+    return added;
   });
 }
 
@@ -318,7 +367,7 @@ export function removeLevel(scene, levelId) {
     // the new bottom floor before the delete, so the scene is never left
     // pointing at a deleted id.
     const extra = getInitialLevelId(scene) === levelId ? { initialLevel: next[0]._id } : {};
-    return attempt(`removeLevel ${levelId}`, async () => {
+    const removed = await attempt(`removeLevel ${levelId}`, async () => {
       if (hasEmbeddedLevels(scene)) {
         if (extra.initialLevel) await scene.update(extra);
         await scene.deleteEmbeddedDocuments("Level", [levelId]);
@@ -327,6 +376,8 @@ export function removeLevel(scene, levelId) {
       await writeLevelsArray(scene, next, extra);
       return true;
     });
+    if (removed) await syncSkyCover(scene);
+    return removed;
   });
 }
 

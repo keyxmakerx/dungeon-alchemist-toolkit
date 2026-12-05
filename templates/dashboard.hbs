@@ -67,6 +67,14 @@
       <span class="da-muted da-grow">{{selected.stairsLine}}</span>
       <button type="button"{{#unless todo}} class="da-primary"{{/unless}} data-action="addStairsHere">{{localize "DAT.Dash.AddStairsHere"}}</button>
     </div>
+    {{#if windows}}
+    <div class="da-row da-windows" role="group" aria-label="{{windows.label}}">
+      <span class="da-muted da-grow" data-tooltip="{{localize "DAT.Windows.Help"}}">{{windows.label}}</span>
+      {{#each windows.modes}}
+      <button type="button" class="da-quiet" data-action="setWindows" data-mode="{{this.mode}}" aria-pressed="{{#if this.on}}true{{else}}false{{/if}}" data-tooltip="{{this.hint}}">{{this.label}}</button>
+      {{/each}}
+    </div>
+    {{/if}}
   </section>
 
   <div class="da-row da-row--foot">

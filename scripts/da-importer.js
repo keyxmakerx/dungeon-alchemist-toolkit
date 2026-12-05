@@ -13,6 +13,8 @@ import { requireGM, t } from "./util.js";
 import { collectFloorPairs, distinctMapStems, mapName, isVideoPath, toKebab, safeDecode } from "./floor-grouping.js";
 import { unknownExportKeys, seeThroughShare, SEE_THROUGH_MIN } from "./export-check.js";
 import { joinWallEnds, joinTolerance } from "./wall-joins.js";
+import { isSeeThroughBarrier, WINDOW_FLAG } from "./windows.js";
+import { queueSkyCover } from "./scene-levels-edit.js";
 
 // Folder-to-floor grouping lives in floor-grouping.js; re-exported for
 // floor-rows.js (isVideoPath) and importer-dialog.js (collectFloorPairs).
@@ -362,6 +364,9 @@ export async function importFolder({ source, path, bucket = "", pairs = null, ba
   console.log(`[DA Importer] scene created: ${createdLevels} levels, ${createdWalls} walls, ${createdLights} lights`);
   ui.notifications.info(t("DAT.Importer.Created", { name: scene.name, levels: createdLevels, walls: createdWalls, lights: createdLights }));
 
+  // Not awaited for the same reason as below; it warns on its own.
+  queueSkyCover(scene).catch(() => {});
+
   // A floor picture with see-through parts expects the floors below to show
   // through it, which this importer doesn't set up yet (roofs excepted). Tell
   // the GM where to set it rather than leave the gaps unexplained. Not awaited:
@@ -497,6 +502,8 @@ function _mapWall(daWall, levelId, doorTexture = "", doorSound = "") {
     ds: 0,
     levels: [levelId]
   };
+  // Remembered so the Level Manager can still find a window after the GM makes it solid.
+  if (isSeeThroughBarrier(wallDoc)) wallDoc.flags = { [MODULE_ID]: { [WINDOW_FLAG]: true } };
   if (door) {
     if (doorTexture) wallDoc.animation = { texture: doorTexture, type: "swing" };
     if (doorSound)   wallDoc.doorSound  = doorSound;

@@ -61,6 +61,16 @@ console.log("D: doors");
   check("a malformed wall is skipped", _mapWall({ c: [0, 0, NaN, 0] }, "L1") === null);
 }
 
+console.log("E: windows are remembered");
+{
+  const c = [0, 0, 100, 0];
+  const win = _mapWall({ c, move: 1, sense: 0, sound: 0, door: 0 }, "L1");
+  check("a see-through barrier is flagged as a window", win.flags?.["dungeon-alchemist-toolkit"]?.window === true, JSON.stringify(win));
+  check("a solid wall is not flagged", _mapWall({ c, move: 1, sense: 1 }, "L1").flags === undefined);
+  check("an open-sight door is not flagged", _mapWall({ c, move: 1, sense: 0, door: 1 }, "L1").flags === undefined);
+  check("a wall that blocks nothing is not flagged", _mapWall({ c, move: 0, sense: 0 }, "L1").flags === undefined);
+}
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed === 0 ? 0 : 1);
 if (failed > 0) process.exit(1);
