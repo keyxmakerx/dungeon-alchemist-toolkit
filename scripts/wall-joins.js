@@ -53,12 +53,28 @@ export function joinWallEnds(walls, tolerance) {
   const order = ends
     .map((e, i) => ({ e, i, n: exact.get(`${e.x},${e.y}`) }))
     .sort((a, b) => b.n - a.n || a.i - b.i);
+  // Ends bucketed by a tolerance-sized grid, so each corner only looks at its
+  // neighbouring cells: a floor with thousands of walls stays quick.
+  const cell = (v) => Math.floor(v / tolerance);
+  const buckets = new Map();
+  ends.forEach((e, j) => {
+    const key = `${cell(e.x)},${cell(e.y)}`;
+    if (!buckets.has(key)) buckets.set(key, []);
+    buckets.get(key).push(j);
+  });
+  const near = (e) => {
+    const out = [];
+    const cx = cell(e.x), cy = cell(e.y);
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) out.push(...(buckets.get(`${cx + dx},${cy + dy}`) ?? []));
+    return out.sort((a, b) => a - b);
+  };
+
   const target = new Map();   // end index -> {x, y}
   for (const { e, i } of order) {
     if (target.has(i)) continue;
     target.set(i, { x: e.x, y: e.y });
     const walls = new Set([e.wi]);
-    for (let j = 0; j < ends.length; j++) {
+    for (const j of near(e)) {
       if (target.has(j)) continue;
       const o = ends[j];
       if (walls.has(o.wi)) continue;

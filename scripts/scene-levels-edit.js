@@ -101,11 +101,11 @@ async function attempt(context, write) {
  * @param {{levelId:string, from:{bottom:number,top:number}, to:{bottom:number,top:number}}[]} moves
  */
 async function followRegions(scene, moves) {
-  const coll = scene?.regions;
-  const regions = coll?.contents ?? Array.from(coll?.values?.() ?? coll ?? []);
-  const changes = moves.flatMap((m) => regionBandChanges(regions, m.levelId, m.from, m.to));
-  if (!changes.length) return;
   try {
+    const coll = scene?.regions;
+    const regions = coll?.contents ?? Array.from(coll?.values?.() ?? coll ?? []);
+    const changes = moves.flatMap((m) => regionBandChanges(regions, m.levelId, m.from, m.to));
+    if (!changes.length) return;
     await scene.updateEmbeddedDocuments("Region", changes);
   } catch (err) {
     console.error("[DA Toolkit] could not move the stairs with their floor:", err);

@@ -57,7 +57,17 @@ console.log("B: joining");
   check("a zero tolerance changes nothing", joinWallEnds([w(0, 0, 1, 1)], 0).joined === 0);
 }
 
-console.log("C: the sample inn");
+console.log("C: a very large floor stays quick");
+{
+  const many = [];
+  for (let i = 0; i < 20000; i++) { const x = (i * 37) % 5000, y = (i * 91) % 5000; many.push(w(x, y, x + 40, y + 13)); }
+  const t0 = Date.now();
+  joinWallEnds(many, 9);
+  const ms = Date.now() - t0;
+  check("20,000 walls join in under 2 seconds", ms < 2000, `${ms} ms`);
+}
+
+console.log("D: the sample inn");
 {
   const floor = JSON.parse(readFileSync(new URL("../assets/demo/Inn by the Lake-_02.json", import.meta.url)));
   const before = new Set(ends(floor.walls));

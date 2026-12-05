@@ -16,11 +16,12 @@
 import { MODULE_ID, TODO_FLAG } from "./constants.js";
 import { requireGM, t } from "./util.js";
 import { getSceneLevels, getCurrentLevelId, getInitialLevelId, viewLevel } from "./levels.js";
-import { getPortalLinkGroups, getScenePortals, getRegionBehaviors, deletePortalLink, bindPortals, regionCenter, regionLevelId, regionLevelIds, adoptLegacyRegion, LEGACY_LINK_PREFIX } from "./portal/portal-core.js";
+import { getPortalLinkGroups, getScenePortals, getRegionBehaviors, getPortalFlag, deletePortalLink, bindPortals, regionCenter, regionLevelId, regionLevelIds, adoptLegacyRegion, LEGACY_LINK_PREFIX } from "./portal/portal-core.js";
 import { updateLevel, setStartLevel, moveLevel, openNativeLevels, replaceLevelImage, addLevel, removeLevel } from "./scene-levels-edit.js";
 import { assignLanes, unreachableFloors, hasCrossFloorStairs } from "./building.js";
 import { safeDecode } from "./floor-grouping.js";
 import { heightsAfterEdit } from "./floor-naming.js";
+import { linkLeadsBack } from "./portal/link-rules.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -507,9 +508,10 @@ export class DALevelManager extends HandlebarsApplicationMixin(ApplicationV2) {
     const cur = entrance.portal ?? {};
     const curMode = cur.mode || "stairs";
     const curLabel = cur.label || kindWord(curMode);
-    const curTwoWay = others.length
-      ? others.every((e) => getRegionBehaviors(e.region).some((b) => b.type === "teleportToken"))
-      : (curMode !== "trap");
+    const curTwoWay = linkLeadsBack(regions.map((r) => ({
+      flag: getPortalFlag(r),
+      behaviorTypes: getRegionBehaviors(r).map((b) => b?.type)
+    })));
 
     const modeOpts = ["stairs", "teleport", "trap"]
       .map((m) => `<option value="${m}"${m === curMode ? " selected" : ""}>${esc(t(`DAT.Stairs.KindLong.${m}`))}</option>`).join("");
