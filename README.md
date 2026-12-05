@@ -81,7 +81,7 @@ DA.AddRegion();         // retired: opens the Level Manager's Stairs tab
 Install via the Foundry VTT Module browser or use this manifest link:
 
 ```javascript
-https://raw.githubusercontent.com/keyxmakerx/dungeon-alchemist-toolkit/refs/heads/main/module.json
+https://github.com/keyxmakerx/dungeon-alchemist-toolkit/releases/latest/download/module.json
 ```
 
 # ⚖️ Credits & License

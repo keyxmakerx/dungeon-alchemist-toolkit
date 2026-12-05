@@ -1,3 +1,55 @@
+# 0.6.0
+
+The first published release since 0.5.3. Everything below reached main after
+0.5.3 but was never offered to installed worlds, because the version number
+didn't change and the download link was "whatever main holds today". From now
+on each version is a GitHub release with its own zip, and Foundry offers an
+update only when one is published.
+
+## [Changed]
+- **The Level Manager shows the building from the side.** Each floor is a
+  slab, top floor first, and each stair is a bar beside the floors it joins.
+  A floor nobody can reach from the start floor says so. Every change saves
+  as you make it. It follows Foundry's light and dark themes.
+- **One list of stairs**, in the Level Manager's Stairs tab. The separate
+  Stairs Manager window and the old one-region tool are gone; `DA.StairsManager()`
+  and `DA.AddRegion()` open the Stairs tab instead and say so once.
+- **Ways in where the thing is:** a Dungeon Alchemist button at the top of the
+  Scenes sidebar, and "Floors and stairs" in a scene's right-click menu.
+- **Import: pick the street-level floor.** It becomes Ground floor at height
+  0; floors below are Basements, floors above count up. A name you type is kept.
+- **The Remove floor warning says what Foundry actually deletes:** the
+  floor's tokens, walls, lights and stair ends go with it.
+
+## [Added]
+- **Drop the export folder on Foundry** to copy it into the world and open the
+  import window on it (a client setting turns this off).
+- **A stairwell in one go:** drag once, tick the floors it serves, and it is
+  placed and joined on each.
+- **Players click a stair label and their token walks there**, along a path
+  Foundry finds, and only if the path reaches the stair.
+- **A short "Left to do" list** after an import: join the floors with stairs,
+  check the start floor.
+- **The import says what it didn't bring across:** export data the toolkit
+  doesn't read yet, and floors with see-through gaps that show nothing below.
+- **Small wall gaps are closed on import.** Wall ends a few pixels apart
+  (up to an eighth of a grid square) are joined, so light and sight no longer
+  leak through those corners.
+- The import window's floors can be reordered from the keyboard.
+
+## [Fixed]
+- Adding a floor to a one-way stair or teleport no longer makes it two-way.
+- Editing a stair, or adding a floor to it, no longer shows an end you hid.
+- Stair ends move with their floor when its height changes or it moves, so
+  they keep working.
+- Typing a floor's new bottom above its old top moves the top with it,
+  instead of refusing the change.
+- A floor whose walls or lights aren't a list imports with none, instead of
+  failing the whole import.
+- The start floor moves to another floor when its floor is deleted; an empty
+  Add-floor pick is ignored; every floor change is GM only.
+- Floor editing, import details and stale stair links (see PR 32).
+
 # 0.5.3
 
 Follow-ups on the stairs overlay + multi-level editing.

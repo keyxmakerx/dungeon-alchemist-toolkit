@@ -3,7 +3,17 @@
 A Foundry VTT v14 module: imports a Dungeon Alchemist multi-floor export into
 one native multi-level Scene, and adds a stairs/portal system built on
 Foundry's native `teleportToken` region behavior. Plain JS (ES modules), no
-build step and no CI.
+build step and no CI on pull requests.
+
+## Releases
+
+A version reaches installed worlds only as a published GitHub release named
+`vX.Y.Z`. `.github/workflows/release.yml` then runs the tests, builds
+`module.zip` and attaches it with a `module.json` stamped with that version.
+Foundry finds updates through the manifest link
+(`releases/latest/download/module.json`). To cut one: bump `version` and the
+`download` tag in `module.json`, add the CHANGELOG entry, merge, then publish
+the release. Never publish without the maintainer's go-ahead.
 
 ## Where things live
 

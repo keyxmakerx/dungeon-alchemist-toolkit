@@ -1,7 +1,7 @@
 {
   "id": "dungeon-alchemist-toolkit",
   "title": "Dungeon Alchemist Toolkit",
-  "version": "0.5.3",
+  "version": "0.6.0",
   "description": "A Dungeon Alchemist to Foundry VTT v14+ toolkit: imports multi-floor DA exports into a single Scene using native Scene Levels (walls, doors, and lights bound per floor) and adds level/region tooling.",
   "compatibility": {
     "minimum": "14",
@@ -37,7 +37,7 @@
   ],
   "bugs": "https://github.com/keyxmakerx/dungeon-alchemist-toolkit/issues",
   "url": "https://github.com/keyxmakerx/dungeon-alchemist-toolkit",
-  "manifest": "https://raw.githubusercontent.com/keyxmakerx/dungeon-alchemist-toolkit/refs/heads/main/module.json",
-  "download": "https://codeload.github.com/keyxmakerx/dungeon-alchemist-toolkit/zip/refs/heads/main",
+  "manifest": "https://github.com/keyxmakerx/dungeon-alchemist-toolkit/releases/latest/download/module.json",
+  "download": "https://github.com/keyxmakerx/dungeon-alchemist-toolkit/releases/download/v0.6.0/module.zip",
   "flags": {}
 }

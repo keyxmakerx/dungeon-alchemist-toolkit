@@ -1,0 +1,45 @@
+name: Release
+
+# Publishing a GitHub release named vX.Y.Z builds the module's zip and
+# attaches it with a module.json whose version and download link match the
+# tag. Foundry reads that module.json through the manifest link
+# (releases/latest/download/module.json), so a world sees an update only when
+# a release is published, and every install of one version is the same code.
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Check the tag is a version
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          if ! [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Release tag must look like v1.2.3, got $tag"; exit 1
+          fi
+          echo "VERSION=${tag#v}" >> "$GITHUB_ENV"
+      - name: Run the tests
+        run: for f in test/*.test.mjs; do node "$f"; done
+      - name: Stamp module.json
+        run: |
+          repo="https://github.com/${GITHUB_REPOSITORY}"
+          jq --arg v "$VERSION" \
+             --arg m "$repo/releases/latest/download/module.json" \
+             --arg d "$repo/releases/download/${GITHUB_REF_NAME}/module.zip" \
+             '.version = $v | .manifest = $m | .download = $d' module.json > module.json.new
+          mv module.json.new module.json
+      - name: Build the zip
+        # Only what Foundry loads, plus the licence and notes. Tests, docs and
+        # the sample maps stay out.
+        run: zip -r module.zip module.json LICENSE NOTICE README.md CHANGELOG.md scripts styles templates lang
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${GITHUB_REF_NAME}" module.zip module.json --clobber
