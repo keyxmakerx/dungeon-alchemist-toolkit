@@ -13,7 +13,8 @@ A version reaches installed worlds only as a published GitHub release named
 Foundry finds updates through the manifest link
 (`releases/latest/download/module.json`). To cut one: bump `version` and the
 `download` tag in `module.json`, add the CHANGELOG entry, merge, then publish
-the release. Never publish without the maintainer's go-ahead.
+the release, by hand or with Actions → Release → Run workflow (version without
+the `v`), which builds first and creates the release with its files. Never publish without the maintainer's go-ahead.
 
 ## Where things live
 
