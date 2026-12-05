@@ -51,7 +51,7 @@
   "DAT.Dash.BadElevation": "A floor's bottom has to be lower than its top, so the height was left as it was.",
   "DAT.Dash.NoPicker": "Foundry's file picker isn't available here.",
   "DAT.Dash.RemoveTitle": "Remove floor",
-  "DAT.Dash.RemoveConfirm": "Remove \"{name}\" from this scene? Its map image goes. Tokens, lights, walls and stairs you placed on it stay in the scene, so clear those up on the map or in Foundry's Levels tab.",
+  "DAT.Dash.RemoveConfirm": "Remove \"{name}\" from this scene? Its map image goes, and Foundry also deletes every token, wall, light and stair end that is only on this floor. Stair ends on other floors stay.",
   "DAT.Dash.WhereGone": "Its areas are missing",
   "DAT.Dash.WhereSame": "Within {floor}",
   "DAT.Dash.WhereOneWay": "{from} to {to}, one way",
