@@ -60,6 +60,7 @@
   "DAT.Dash.OldTool": "made with the old tool",
   "DAT.Dash.OneEndMissing": "One end is missing",
   "DAT.Dash.UpdateFailed": "The floor change was not saved ({error}).",
+  "DAT.Dash.RegionsNotMoved": "The floor moved, but its stairs did not move with it ({error}). Check them in the Stairs tab.",
   "DAT.Dash.UpdateDrift": "The floors did not save as expected. Check them in Foundry's Levels tab.",
   "DAT.Dash.LastFloor": "A scene keeps at least one floor, so the last one can't be removed.",
 

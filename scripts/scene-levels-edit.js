@@ -15,6 +15,7 @@
 
 import { getSceneLevels, getInitialLevelId } from "./levels.js";
 import { requireGM, t } from "./util.js";
+import { regionBandChanges } from "./region-bands.js";
 
 /**
  * Serializes level writes: each task reads the current levels before it
@@ -92,6 +93,30 @@ async function attempt(context, write) {
 }
 
 /**
+ * Move the Regions on floors whose height just changed, so stairs on a moved
+ * floor still catch tokens standing on it. A failure here leaves the floor
+ * edit in place and says the stairs may need checking.
+ *
+ * @param {Scene} scene
+ * @param {{levelId:string, from:{bottom:number,top:number}, to:{bottom:number,top:number}}[]} moves
+ */
+async function followRegions(scene, moves) {
+  try {
+    const coll = scene?.regions;
+    const regions = coll?.contents ?? Array.from(coll?.values?.() ?? coll ?? []);
+    const changes = moves.flatMap((m) => regionBandChanges(regions, m.levelId, m.from, m.to));
+    if (!changes.length) return;
+    await scene.updateEmbeddedDocuments("Region", changes);
+  } catch (err) {
+    console.error("[DA Toolkit] could not move the stairs with their floor:", err);
+    ui.notifications?.warn?.(t("DAT.Dash.RegionsNotMoved", { error: err.message }));
+  }
+}
+
+/** A floor's elevation range as plain numbers. */
+const bandOf = (l) => ({ bottom: l?.elevation?.bottom ?? 0, top: l?.elevation?.top ?? 0 });
+
+/**
  * Apply per-floor changes (each `{_id, ...changed fields}`).
  *
  * @param {Scene} scene
@@ -146,7 +171,10 @@ export function updateLevel(scene, levelId, patch = {}) {
       }
     }
     if (Object.keys(change).length === 1) return true;     // idempotent — nothing to write
-    return updateLevels(scene, [change], `updateLevel ${levelId}`);
+    const from = bandOf(target);
+    const ok = await updateLevels(scene, [change], `updateLevel ${levelId}`);
+    if (ok && change.elevation) await followRegions(scene, [{ levelId, from, to: change.elevation }]);
+    return ok;
   });
 }
 
@@ -172,11 +200,17 @@ export function moveLevel(scene, levelId, dir) {
     if (j < 0 || j >= ascending.length) return false;             // already at an end
 
     const a = ascending[i], b = ascending[j];
-    const band = (l) => ({ bottom: l.elevation?.bottom ?? 0, top: l.elevation?.top ?? 0 });
-    return updateLevels(scene, [
-      { _id: a._id, elevation: band(b), sort: b.sort ?? j },
-      { _id: b._id, elevation: band(a), sort: a.sort ?? i }
+    const ok = await updateLevels(scene, [
+      { _id: a._id, elevation: bandOf(b), sort: b.sort ?? j },
+      { _id: b._id, elevation: bandOf(a), sort: a.sort ?? i }
     ], `moveLevel ${levelId} ${dir}`);
+    if (ok) {
+      await followRegions(scene, [
+        { levelId: a._id, from: bandOf(a), to: bandOf(b) },
+        { levelId: b._id, from: bandOf(b), to: bandOf(a) }
+      ]);
+    }
+    return ok;
   });
 }
 

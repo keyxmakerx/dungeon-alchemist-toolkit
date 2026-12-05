@@ -16,10 +16,12 @@
 import { MODULE_ID, TODO_FLAG } from "./constants.js";
 import { requireGM, t } from "./util.js";
 import { getSceneLevels, getCurrentLevelId, getInitialLevelId, viewLevel } from "./levels.js";
-import { getPortalLinkGroups, getScenePortals, getRegionBehaviors, deletePortalLink, bindPortals, regionCenter, regionLevelId, regionLevelIds, adoptLegacyRegion, LEGACY_LINK_PREFIX } from "./portal/portal-core.js";
+import { getPortalLinkGroups, getScenePortals, getRegionBehaviors, getPortalFlag, deletePortalLink, bindPortals, regionCenter, regionLevelId, regionLevelIds, adoptLegacyRegion, LEGACY_LINK_PREFIX } from "./portal/portal-core.js";
 import { updateLevel, setStartLevel, moveLevel, openNativeLevels, replaceLevelImage, addLevel, removeLevel } from "./scene-levels-edit.js";
 import { assignLanes, unreachableFloors, hasCrossFloorStairs } from "./building.js";
 import { safeDecode } from "./floor-grouping.js";
+import { heightsAfterEdit } from "./floor-naming.js";
+import { linkLeadsBack } from "./portal/link-rules.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -292,8 +294,8 @@ export class DALevelManager extends HandlebarsApplicationMixin(ApplicationV2) {
       });
     }
 
-    for (const sel of [".da-edit-bottom", ".da-edit-top"]) {
-      root.querySelector(sel)?.addEventListener("change", () => this._commitHeights());
+    for (const [sel, which] of [[".da-edit-bottom", "bottom"], [".da-edit-top", "top"]]) {
+      root.querySelector(sel)?.addEventListener("change", () => this._commitHeights(which));
     }
 
     if (this._focusLink) {
@@ -308,22 +310,31 @@ export class DALevelManager extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /**
-   * Save the selected floor's heights as typed. A range that runs backwards is
-   * refused with a message and the fields go back to the saved values.
+   * Save the selected floor's heights as typed. When the edited box passes the
+   * other one, the other end moves with it so the floor keeps its thickness
+   * (`heightsAfterEdit`); a range that still can't be saved is refused with a
+   * message and the fields go back to the saved values.
+   *
+   * @param {"bottom"|"top"} changed  The box that was edited.
    */
-  async _commitHeights() {
+  async _commitHeights(changed) {
     const scene = this.scene;
     const id = this._selectedId;
     if (!scene || !id || !this.element) return;
     const bottom = parseFloat(this.element.querySelector(".da-edit-bottom")?.value ?? "");
     const top = parseFloat(this.element.querySelector(".da-edit-top")?.value ?? "");
     if (!Number.isFinite(bottom) || !Number.isFinite(top)) return;
-    if (bottom >= top) {
+    const saved = getSceneLevels(scene).find((l) => l._id === id)?.elevation ?? {};
+    const next = heightsAfterEdit({ bottom, top }, changed, saved);
+    if (!next) {
       ui.notifications?.warn?.(t("DAT.Dash.BadElevation"));
       this.render();
       return;
     }
-    await updateLevel(scene, id, { bottom, top });
+    // The window doesn't redraw while a box has focus, so show the moved end now.
+    const other = this.element.querySelector(changed === "bottom" ? ".da-edit-top" : ".da-edit-bottom");
+    if (other) other.value = String(changed === "bottom" ? next.top : next.bottom);
+    await updateLevel(scene, id, next);
   }
 
   /** Put the managed scene on the canvas if it is not there already. */
@@ -497,9 +508,10 @@ export class DALevelManager extends HandlebarsApplicationMixin(ApplicationV2) {
     const cur = entrance.portal ?? {};
     const curMode = cur.mode || "stairs";
     const curLabel = cur.label || kindWord(curMode);
-    const curTwoWay = others.length
-      ? others.every((e) => getRegionBehaviors(e.region).some((b) => b.type === "teleportToken"))
-      : (curMode !== "trap");
+    const curTwoWay = linkLeadsBack(regions.map((r) => ({
+      flag: getPortalFlag(r),
+      behaviorTypes: getRegionBehaviors(r).map((b) => b?.type)
+    })));
 
     const modeOpts = ["stairs", "teleport", "trap"]
       .map((m) => `<option value="${m}"${m === curMode ? " selected" : ""}>${esc(t(`DAT.Stairs.KindLong.${m}`))}</option>`).join("");

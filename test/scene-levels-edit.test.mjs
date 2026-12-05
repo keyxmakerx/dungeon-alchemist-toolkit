@@ -170,5 +170,38 @@ console.log("E: a scene without embedded floors still gets the whole-array write
   check("remove drops the floor and re-points the start floor", scene.levels.length === 2 && scene.initialLevel === "b", JSON.stringify([scene.levels.length, scene.initialLevel]));
 }
 
+console.log("F: stairs on a floor move with it when its height changes");
+{
+  const { scene } = embeddedScene();
+  const regions = [
+    { _id: "r1", id: "r1", levels: new Set(["b"]), elevation: { bottom: 11, top: 20 } },      // a stair end on Upper
+    { _id: "r2", id: "r2", levels: new Set(["b", "c"]), elevation: { bottom: 11, top: 30 } }, // spans two floors
+    { _id: "r3", id: "r3", levels: new Set(["a"]), elevation: { bottom: 0, top: 10 } }        // on Ground
+  ];
+  scene.regions = { get contents() { return regions; } };
+  const levelUpdate = scene.updateEmbeddedDocuments.bind(scene);
+  scene.updateEmbeddedDocuments = async (type, changes) => {
+    if (type !== "Region") return levelUpdate(type, changes);
+    scene.calls.push(["updateEmbedded", type, changes]);
+    for (const c of changes) Object.assign(regions.find((r) => r._id === c._id), { elevation: { ...c.elevation } });
+  };
+
+  await updateLevel(scene, "b", { bottom: 40, top: 50 });
+  check("the stair end on the re-heighted floor takes its new range",
+    regions[0].elevation.bottom === 40 && regions[0].elevation.top === 50, JSON.stringify(regions[0].elevation));
+  check("a region spanning two floors is left alone", regions[1].elevation.bottom === 11 && regions[1].elevation.top === 30);
+  check("a region on another floor is left alone", regions[2].elevation.top === 10);
+
+  await moveLevel(scene, "a", +1);   // Ground (0..10) trades places with the next floor up (Attic, 21..30)
+  const ground = scene.levels.contents.find((d) => d._id === "a");
+  check("after a move, the moved floor's stair end follows it",
+    regions[2].elevation.bottom === ground.elevation.bottom && regions[2].elevation.top === ground.elevation.top,
+    JSON.stringify([regions[2].elevation, ground.elevation]));
+
+  const before = scene.calls.length;
+  await updateLevel(scene, "b", { name: "Loft" });
+  check("a rename doesn't touch any region", scene.calls.slice(before).every((c) => c[1] !== "Region"));
+}
+
 console.log(`\n${failed === 0 ? "ALL PASS" : "FAILURES"}: ${passed} passed, ${failed} failed`);
 process.exit(failed === 0 ? 0 : 1);
