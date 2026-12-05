@@ -165,6 +165,8 @@
   "DAT.Importer.BadDimensions": "No floor has a usable map size. Width, height and grid must be above zero (got width {width}, height {height}, grid {grid}).",
   "DAT.Importer.SceneCreateFailed": "The scene could not be made ({error}).",
   "DAT.Importer.SceneCreateEmpty": "Foundry made no scene. The console says why.",
+  "DAT.Importer.UnknownData": "This export has data the toolkit doesn't bring across yet ({keys}). The floors still import. Report it on the toolkit's GitHub issues so it can be added.",
+  "DAT.Importer.SeeThrough": "{names} have see-through parts, but the floors below don't show through them yet. Set what each floor shows of the others in Foundry's Levels tab (the Level Manager links to it).",
   "DAT.Importer.Created": "Made \"{name}\" with {levels} floors, {walls} walls and {lights} lights.",
   "DAT.Importer.Oversize": "{count} files are over about 50 MB ({names}). Big videos make a scene slow to open.",
   "DAT.Importer.BadElevation": "These floors have a bottom that is not below their top: {levels}. Fix the heights, then import.",
