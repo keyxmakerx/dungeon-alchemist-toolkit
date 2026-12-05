@@ -11,6 +11,7 @@
 import { FLOOR_HEIGHT, MODULE_ID, TODO_FLAG } from "./constants.js";
 import { requireGM, t } from "./util.js";
 import { collectFloorPairs, distinctMapStems, mapName, isVideoPath, toKebab, safeDecode } from "./floor-grouping.js";
+import { unknownExportKeys, seeThroughShare, SEE_THROUGH_MIN } from "./export-check.js";
 
 // Folder-to-floor grouping lives in floor-grouping.js; re-exported for
 // floor-rows.js (isVideoPath) and importer-dialog.js (collectFloorPairs).
@@ -159,6 +160,14 @@ export async function importFolder({ source, path, bucket = "", pairs = null, ba
   if (floors.length === 0) {
     ui.notifications.error(t("DAT.Importer.JsonFailed", { error: t("DAT.Importer.AllFloorsFailed") }));
     return null;
+  }
+
+  // Newer Dungeon Alchemist builds can add export data this importer doesn't
+  // read yet. Say so instead of dropping it silently; the import still goes on.
+  const unknownKeys = unknownExportKeys(floors.map((f) => f.data));
+  if (unknownKeys.length) {
+    console.warn("[DA Importer] export data not brought across:", unknownKeys);
+    ui.notifications.warn(t("DAT.Importer.UnknownData", { keys: unknownKeys.join(", ") }));
   }
 
   // ── Optional: copy media to the world folder ───────────────────────────────
@@ -345,7 +354,77 @@ export async function importFolder({ source, path, bucket = "", pairs = null, ba
   const createdLights = scene.lights?.size ?? 0;
   console.log(`[DA Importer] scene created: ${createdLevels} levels, ${createdWalls} walls, ${createdLights} lights`);
   ui.notifications.info(t("DAT.Importer.Created", { name: scene.name, levels: createdLevels, walls: createdWalls, lights: createdLights }));
+
+  // A floor picture with see-through parts expects the floors below to show
+  // through it, which this importer doesn't set up yet (roofs excepted). Tell
+  // the GM where to set it rather than leave the gaps unexplained. Not awaited:
+  // the scene is already made, and slow pictures must not hold up the caller.
+  _seeThroughFloors(floors, levels)
+    .then((names) => {
+      if (names.length) ui.notifications.warn(t("DAT.Importer.SeeThrough", { names: names.join(", ") }));
+    })
+    .catch((err) => console.warn("[DA Importer] see-through check skipped:", err));
   return scene;
+}
+
+/**
+ * Names of the floors above the lowest whose still picture has see-through
+ * parts and that aren't marked as roofs (a roof already shows the floor below).
+ * The lowest is found by elevation, since the import window can reorder heights.
+ * JPEGs can't be see-through and videos aren't sampled, so neither is fetched.
+ *
+ * @param {object[]} floors  The imported floors (`media`, `_ov`).
+ * @param {object[]} levels  The Level sources built from them, same order.
+ * @returns {Promise<string[]>}
+ */
+async function _seeThroughFloors(floors, levels) {
+  const lowest = Math.min(...levels.map((l) => l.elevation.bottom));
+  const checks = floors.map(async (f, i) => {
+    if (levels[i].elevation.bottom === lowest || f._ov?.isRoof) return null;
+    const ext = safeDecode(String(f.media).split(/[?#]/)[0]).split(".").pop().toLowerCase();
+    if (!["png", "webp"].includes(ext)) return null;
+    const share = await _seeThroughShareOf(f.media);
+    return share >= SEE_THROUGH_MIN ? levels[i].name : null;
+  });
+  return (await Promise.all(checks)).filter(Boolean);
+}
+
+/**
+ * Sample a picture's transparency at a small size. Resolves 0 when it can't be
+ * read (a cross-origin bucket taints the canvas, a load error, a slow load), so
+ * a failed check reads as "solid" and never blocks the import.
+ *
+ * @param {string} src
+ * @returns {Promise<number>}
+ */
+function _seeThroughShareOf(src) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    const timer = setTimeout(() => resolve(0), 15000);
+    img.onload = () => {
+      clearTimeout(timer);
+      try {
+        const scale = Math.min(1, 256 / Math.max(img.naturalWidth, img.naturalHeight, 1));
+        const w = Math.max(1, Math.round(img.naturalWidth * scale));
+        const h = Math.max(1, Math.round(img.naturalHeight * scale));
+        const cv = document.createElement("canvas");
+        cv.width = w; cv.height = h;
+        const ctx = cv.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(seeThroughShare(ctx.getImageData(0, 0, w, h).data));
+      } catch (err) {
+        console.debug(`[DA Importer] see-through check could not read ${src}:`, err);
+        resolve(0);
+      }
+    };
+    img.onerror = () => {
+      clearTimeout(timer);
+      console.debug(`[DA Importer] see-through check could not load ${src}`);
+      resolve(0);
+    };
+    img.src = src;
+  });
 }
 
 /**

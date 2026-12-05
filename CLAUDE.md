@@ -15,7 +15,8 @@ build step and no CI.
 - `lang/en.json` — all user-facing strings; add new keys here, not literals.
 - `test/*.test.mjs` — the automated tests, for the pure logic: folder→floor
   grouping, the wall mapping, floor naming and heights, the side view of the
-  building, what a folder drop is, and floor editing against a stand-in Scene.
+  building, what a folder drop is, floor editing against a stand-in Scene, and
+  spotting export data or see-through floors the importer doesn't handle yet.
 - `assets/demo/` — sample Dungeon Alchemist export used in the README preview.
 
 ## Checking a change

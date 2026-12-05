@@ -46,6 +46,12 @@ no-ops for a non-GM caller.
   toggle is on. Its pure wall mapping (`_senseEnum`, `_mapWall`: DA's one
   `sense` value drives both sight and light; door and secret door are kept)
   is covered by `test/da-importer-sense.test.mjs`.
+- `export-check.js` — pure: which export keys the importer doesn't read
+  (`unknownExportKeys`) and how see-through a floor picture is
+  (`seeThroughShare`). After an import, `da-importer.js` warns about both: data
+  that didn't come across, and floors above the lowest whose PNG or WebP has
+  see-through parts the floors below don't yet show through. Covered by
+  `test/export-check.test.mjs`.
 - `importer-dialog.js` — the one-page `DAImporterDialog` (ApplicationV2 +
   Handlebars): an in-window folder browser that folds away once floors are
   found (local sources, or an S3 bucket reached through Foundry's file
