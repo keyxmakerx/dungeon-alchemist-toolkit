@@ -5,7 +5,7 @@
  */
 
 import {
-  isSeeThroughBarrier, floorWindows, shuttersOf, windowMode, sharedMode, windowChanges, WINDOW_MODES
+  isSeeThroughBarrier, floorWindows, shuttersOf, orphanShutters, windowMode, sharedMode, windowChanges, WINDOW_MODES
 } from "../scripts/windows.js";
 
 let passed = 0, failed = 0;
@@ -66,6 +66,12 @@ console.log("C: the writes for each mode");
   check("leaving shutters removes their doors", back.remove.join() === "old" && back.create.length === 0);
   check("shutters for windows not being changed are left alone",
     windowChanges([win("b")], [shutter("old", "a")], "solid", { moduleId: M }).remove.length === 0);
+  const twice = [shutter("s1", "a"), shutter("s2", "a")];
+  check("leaving shutters removes every door on a window", windowChanges([win("a")], twice, "see", { moduleId: M }).remove.join() === "s1,s2");
+  const again = windowChanges([win("a")], twice, "shutters", { moduleId: M });
+  check("choosing shutters again keeps one door and removes the spare", again.remove.join() === "s2" && again.create.length === 0, JSON.stringify(again));
+  check("a shutter whose window is gone is found",
+    orphanShutters([win("a"), shutter("s1", "a"), shutter("lost", "gone")], M).map((w) => w._id).join() === "lost");
   let threw = false;
   try { windowChanges(ws, [], "glass", { moduleId: M }); } catch (_) { threw = true; }
   check("an unknown mode is refused", threw);

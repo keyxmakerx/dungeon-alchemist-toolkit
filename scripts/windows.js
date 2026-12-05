@@ -54,6 +54,15 @@ export function floorWindows(walls, levelId, moduleId) {
   });
 }
 
+/** Shutter doors whose window no longer exists, so nothing can ever remove them. */
+export function orphanShutters(walls, moduleId) {
+  const ids = new Set((walls ?? []).map((w) => w._id));
+  return (walls ?? []).filter((w) => {
+    const of = w.flags?.[moduleId]?.[SHUTTER_FLAG];
+    return of && !ids.has(of);
+  });
+}
+
 /** Shutter doors that cover one of the given windows. */
 export function shuttersOf(walls, windowIds, moduleId) {
   const ids = new Set(windowIds);
@@ -109,11 +118,18 @@ export function windowChanges(windows, shutters, mode, { moduleId, upClose = 5 }
   }[mode];
 
   const update = windows.map((w) => ({ _id: w._id, ...senses, ...flagged }));
-  const coveredBy = new Map(shutters.map((s) => [s.flags?.[moduleId]?.[SHUTTER_FLAG], s._id]));
+  // A window can end up with two shutters (two quick clicks); every one counts.
+  const coveredBy = new Map();
+  for (const s of shutters) {
+    const of = s.flags?.[moduleId]?.[SHUTTER_FLAG];
+    coveredBy.set(of, [...(coveredBy.get(of) ?? []), s._id]);
+  }
   const remove = [];
   const create = [];
   if (mode === "shutters") {
     for (const w of windows) {
+      const extra = coveredBy.get(w._id)?.slice(1) ?? [];
+      remove.push(...extra);
       if (coveredBy.has(w._id)) continue;
       create.push({
         c: [...w.c],
@@ -128,7 +144,7 @@ export function windowChanges(windows, shutters, mode, { moduleId, upClose = 5 }
       });
     }
   } else {
-    for (const w of windows) if (coveredBy.has(w._id)) remove.push(coveredBy.get(w._id));
+    for (const w of windows) remove.push(...(coveredBy.get(w._id) ?? []));
   }
   return { update, create, remove };
 }
