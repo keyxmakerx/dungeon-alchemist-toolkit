@@ -51,6 +51,15 @@ no-ops for a non-GM caller.
   corners Dungeon Alchemist leaves a few pixels open don't leak light or
   sight. The point most walls already share wins; a wall never loses its
   length. Covered by `test/wall-joins.test.mjs`, including the sample inn.
+- `windows.js` — pure: what a window does. Dungeon Alchemist exports windows,
+  fences and railings alike as walls that stop movement but not sight; the
+  importer flags them (`WINDOW_FLAG`) so one the GM makes solid is still known.
+  The four choices only set Foundry's own wall fields: see-through, up close
+  (proximity sight, one grid square), solid, or shutters (a closed Foundry door
+  over the window, flagged `SHUTTER_FLAG`). `windows-apply.js` writes a choice
+  for the Level Manager's window row, to the windows selected on the map with
+  Foundry's wall tools or else the whole floor. Covered by
+  `test/windows.test.mjs`.
 - `export-check.js` — pure: which export keys the importer doesn't read
   (`unknownExportKeys`) and how see-through a floor picture is
   (`seeThroughShare`). After an import, `da-importer.js` warns about both: data

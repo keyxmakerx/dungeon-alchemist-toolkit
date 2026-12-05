@@ -22,6 +22,8 @@ import { assignLanes, unreachableFloors, hasCrossFloorStairs } from "./building.
 import { safeDecode } from "./floor-grouping.js";
 import { heightsAfterEdit } from "./floor-naming.js";
 import { linkLeadsBack } from "./portal/link-rules.js";
+import { WINDOW_MODES } from "./windows.js";
+import { describeWindows, applyWindowMode } from "./windows-apply.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -128,7 +130,8 @@ export class DALevelManager extends HandlebarsApplicationMixin(ApplicationV2) {
       editStair: DALevelManager.#onEditStair,
       addFloorStair: DALevelManager.#onAddFloorStair,
       adoptStair: DALevelManager.#onAdoptStair,
-      removeStair: DALevelManager.#onRemoveStair
+      removeStair: DALevelManager.#onRemoveStair,
+      setWindows: DALevelManager.#onSetWindows
     }
   };
 
@@ -245,6 +248,20 @@ export class DALevelManager extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     this._todoDone = n > 1 && cut.size === 0 && !!scene.getFlag?.(MODULE_ID, TODO_FLAG);
 
+    let windows = null;
+    const win = describeWindows(scene, selectedId);
+    if (win.count) {
+      windows = {
+        label: win.picked
+          ? t("DAT.Windows.CountPicked", { picked: win.picked, count: win.count })
+          : t("DAT.Windows.Count", { count: win.count }),
+        modes: WINDOW_MODES.map((mode) => {
+          const key = { see: "See", close: "Close", solid: "Solid", shutters: "Shutters" }[mode];
+          return { mode, label: t(`DAT.Windows.${key}`), hint: t(`DAT.Windows.${key}Hint`), on: win.mode === mode };
+        })
+      };
+    }
+
     const tab = this._tab === "stairs" ? "stairs" : "floors";
     return {
       hasScene: true,
@@ -258,6 +275,7 @@ export class DALevelManager extends HandlebarsApplicationMixin(ApplicationV2) {
       hiddenRuns: hidden ? t("DAT.Dash.MoreStairs", { count: hidden }) : "",
       notJoined: n > 1 && !joinedAtAll,
       todo,
+      windows,
       links: links.map((k) => ({ ...k, focus: k.linkId === this._focusLink })),
       selected: {
         name: sel?.name || t("DAT.Dash.UnnamedFloor"),
@@ -355,6 +373,14 @@ export class DALevelManager extends HandlebarsApplicationMixin(ApplicationV2) {
     this._selectedId = id;
     this._renaming = false;
     if (this.isViewed) { try { await viewLevel(id); } catch (_) { /* the floor is still selected */ } }
+    this.render();
+  }
+
+  static async #onSetWindows(_event, target) {
+    const mode = target?.dataset?.mode;
+    if (!WINDOW_MODES.includes(mode)) return;
+    const count = await applyWindowMode(this.scene, this._selectedId, mode);
+    if (count) ui.notifications?.info?.(t("DAT.Windows.Done", { count }));
     this.render();
   }
 

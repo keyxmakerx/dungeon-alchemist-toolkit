@@ -131,4 +131,9 @@ Hooks.once("init", () => {
     Hooks.on(h, (doc) => refreshOpenWindows(doc?.parent?.parent?.id));
   }
   Hooks.on("updateScene", (scene) => refreshOpenWindows(scene?.id));
+  // The window row counts walls and says how many are selected on the map.
+  for (const h of ["createWall", "updateWall", "deleteWall"]) {
+    Hooks.on(h, (doc) => refreshOpenWindows(doc?.parent?.id));
+  }
+  Hooks.on("controlWall", () => refreshOpenWindows(canvas?.scene?.id));
 });

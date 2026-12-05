@@ -13,6 +13,7 @@ import { requireGM, t } from "./util.js";
 import { collectFloorPairs, distinctMapStems, mapName, isVideoPath, toKebab, safeDecode } from "./floor-grouping.js";
 import { unknownExportKeys, seeThroughShare, SEE_THROUGH_MIN } from "./export-check.js";
 import { joinWallEnds, joinTolerance } from "./wall-joins.js";
+import { isSeeThroughBarrier, WINDOW_FLAG } from "./windows.js";
 
 // Folder-to-floor grouping lives in floor-grouping.js; re-exported for
 // floor-rows.js (isVideoPath) and importer-dialog.js (collectFloorPairs).
@@ -497,6 +498,8 @@ function _mapWall(daWall, levelId, doorTexture = "", doorSound = "") {
     ds: 0,
     levels: [levelId]
   };
+  // Remembered so the Level Manager can still find a window after the GM makes it solid.
+  if (isSeeThroughBarrier(wallDoc)) wallDoc.flags = { [MODULE_ID]: { [WINDOW_FLAG]: true } };
   if (door) {
     if (doorTexture) wallDoc.animation = { texture: doorTexture, type: "swing" };
     if (doorSound)   wallDoc.doorSound  = doorSound;

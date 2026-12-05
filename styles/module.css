@@ -79,6 +79,7 @@ button.da-quiet {
 }
 button.da-quiet:hover:not(:disabled) { text-decoration-color: currentColor; background: none; }
 button.da-quiet:disabled { opacity: 0.45; text-decoration: none; cursor: default; }
+button.da-quiet[aria-pressed="true"] { color: var(--da-accent); text-decoration-color: currentColor; font-weight: 600; }
 button.da-danger,
 button.da-quiet.da-danger { color: var(--da-danger); }
 button.da-danger:not(.da-quiet) { border-color: color-mix(in srgb, var(--da-danger) 55%, transparent); }
