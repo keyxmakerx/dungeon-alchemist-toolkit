@@ -321,6 +321,7 @@
   "DAT.Road.OnScene": "On {scene}: {text}",
   "DAT.Road.TravelNow": "Travel now",
   "DAT.Road.NobodyWaiting": "Nobody is waiting on that road any more.",
+  "DAT.Road.NotActiveGM": "{name} is the GM who moves parties along roads. Ask them to press Travel now.",
   "DAT.Road.NoTeleport": "This Foundry version can't move tokens between scenes, so the party can't travel.",
   "DAT.Road.Travelled": "{count} token(s) travelled to {scene}.",
   "DAT.Road.TravelFailed": "The party could not travel: {error}"

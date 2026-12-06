@@ -17,7 +17,7 @@
 
 import { MODULE_ID, ROAD_FLAG } from "../constants.js";
 import { t } from "../util.js";
-import { getSceneRoads, getRoadFlag, partnerRegion, roadStateFor, travelRoad, isTravelling, pullOwners, roadArea } from "./road-core.js";
+import { getSceneRoads, getRoadFlag, pairedPartner, roadStateFor, travelRoad, isTravelling, pullOwners, roadArea, partyFacts } from "./road-core.js";
 import { roadLeadsOn } from "./road-flag.js";
 import { keepArrived, insideArea, tokenCenter, recentlyLeft, isPartyToken } from "./road-party.js";
 
@@ -26,7 +26,9 @@ const TRAVEL_DELAY_MS = 1200;
 /** How long a token that left a scene counts as on its way down a road. */
 const LEFT_WINDOW_MS = 10000;
 
-const _pendingTravel = new Map();   // linkId -> timer
+// Keyed by road end, not by road: each end's trip is its own, so a check of
+// the far scene can't call off a party waiting at this end.
+const _pendingTravel = new Map();   // "sceneId.regionId" -> timer
 const _sceneTimers = new Map();     // sceneId -> debounce timer
 let _left = [];                     // {actorId, sceneId, at}
 
@@ -47,24 +49,26 @@ async function checkScene(scene) {
       }
     }
     if (road.mode !== "gather" || !roadLeadsOn(road)) continue;
-    if (state.shouldTravel) scheduleTravel(scene.id, region.id, road.linkId);
-    else cancelTravel(road.linkId);
+    if (state.shouldTravel) scheduleTravel(scene.id, region.id);
+    else cancelTravel(scene.id, region.id);
   }
 }
 
-function scheduleTravel(sceneId, regionId, linkId) {
-  if (_pendingTravel.has(linkId)) return;
-  _pendingTravel.set(linkId, setTimeout(() => {
-    _pendingTravel.delete(linkId);
+function scheduleTravel(sceneId, regionId) {
+  const key = `${sceneId}.${regionId}`;
+  if (_pendingTravel.has(key)) return;
+  _pendingTravel.set(key, setTimeout(() => {
+    _pendingTravel.delete(key);
     const region = game.scenes?.get(sceneId)?.regions?.get(regionId);
     if (!region || !isActiveGM()) return;
     travelRoad(region).catch((err) => console.warn("[DA Toolkit] road travel failed (non-fatal):", err));
   }, TRAVEL_DELAY_MS));
 }
 
-function cancelTravel(linkId) {
-  clearTimeout(_pendingTravel.get(linkId));
-  _pendingTravel.delete(linkId);
+function cancelTravel(sceneId, regionId) {
+  const key = `${sceneId}.${regionId}`;
+  clearTimeout(_pendingTravel.get(key));
+  _pendingTravel.delete(key);
 }
 
 /** Coalesce a burst of token moves on one scene into one look. */
@@ -88,7 +92,7 @@ function onTokenCreated(doc) {
   const scene = doc?.parent;
   const actorId = doc?.actorId ?? doc?.actor?.id;
   if (!scene || !actorId) return;
-  if (!isPartyToken({ hasPlayerOwner: doc.actor?.hasPlayerOwner, hidden: doc.hidden })) return;
+  if (!isPartyToken(partyFacts(doc))) return;
   setTimeout(() => {
     try {
       const live = scene.tokens?.get(doc.id);
@@ -96,13 +100,13 @@ function onTokenCreated(doc) {
       const gs = scene.grid?.size ?? 100;
       for (const { region, road } of getSceneRoads(scene)) {
         if (road.mode !== "own") continue;
-        const from = partnerRegion(road);
+        const from = pairedPartner(region);
         const fromRoad = getRoadFlag(from);
         // Only an end the other end's teleport actually leads to.
-        if (!fromRoad || !roadLeadsOn(fromRoad) || fromRoad.toRegion !== region.id) continue;
+        if (!fromRoad || !roadLeadsOn(fromRoad)) continue;
         if (!insideArea(tokenCenter(live, gs), live.elevation ?? 0, roadArea(region))) continue;
         if (!recentlyLeft(_left, { actorId, sceneId: from.parent?.id, now: Date.now(), windowMs: LEFT_WINDOW_MS })) continue;
-        pullOwners(scene, [live]);
+        pullOwners(scene, [live], from.parent);
         return;
       }
     } catch (err) {
@@ -125,8 +129,9 @@ function onRegionDeleted(region, options) {
   if (!isActiveGM() || options?.daRoadCascade) return;
   const road = getRoadFlag(region);
   if (!road) return;
-  cancelTravel(road.linkId);
-  const other = partnerRegion(road);
+  cancelTravel(region.parent?.id, region.id);
+  // Only a partner that points back: a copied scene's road end must not take the original's road with it.
+  const other = pairedPartner(region);
   if (!other) return;
   const sceneName = other.parent?.name ?? "";
   other.delete({ daRoadCascade: true })

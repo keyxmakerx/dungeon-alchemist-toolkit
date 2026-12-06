@@ -18,6 +18,8 @@ console.log("A: who is in the party");
   check("a player-owned, visible token is in the party", isPartyToken({ hasPlayerOwner: true, hidden: false }) === true);
   check("a hidden one is not", isPartyToken({ hasPlayerOwner: true, hidden: true }) === false);
   check("a GM-only token is not", isPartyToken({ hasPlayerOwner: false, hidden: false }) === false);
+  check("an absent player's token is not", isPartyToken({ hasPlayerOwner: true, hidden: false, ownerOnline: false }) === false);
+  check("an online player's token is", isPartyToken({ hasPlayerOwner: true, hidden: false, ownerOnline: true }) === true);
   check("nothing is not", isPartyToken(null) === false);
 }
 
@@ -74,7 +76,9 @@ console.log("E: who waits and when the party sets off");
   s = roadState({ tokens: [tk("a", true, true), tk("b", true, true)], arrived: ["a", "b"] });
   check("a party that just arrived doesn't bounce back", !s.shouldTravel && s.waiting.length === 0);
   s = roadState({ tokens: [tk("a", true, true), tk("b", true, true)], arrived: ["b"] });
-  check("one stepped off and back on: waiting, but not everyone yet", s.waiting.join() === "a" && !s.shouldTravel);
+  check("one stepped off and back on: the one who never left counts again, and they go", s.waiting.join() === "a,b" && s.shouldTravel);
+  s = roadState({ tokens: [tk("a", true, true), tk("b", true, true), tk("c", true, false)], arrived: ["b"] });
+  check("an arrival still on the road waits with the newcomer, but not without c", s.waiting.join() === "a,b" && !s.shouldTravel);
   check("no tokens at all", roadState({ tokens: undefined }).shouldTravel === false);
 }
 
@@ -95,6 +99,13 @@ console.log("G: whose view is moved");
     { id: "p4", active: true, isGM: false, viewedScene: "B", owns: ["y"] }
   ];
   check("only the logged-in owner not already there", ownersToPull(users, "B").join() === "p1");
+  const shared = [
+    { id: "alice", active: true, isGM: false, viewedScene: "A", owns: ["x"], character: "x", staysOwns: 0 },
+    { id: "bob", active: true, isGM: false, viewedScene: "A", owns: ["x"], character: "y", staysOwns: 1 },
+    { id: "cara", active: true, isGM: false, viewedScene: "A", owns: ["x"], character: "z", staysOwns: 0 },
+    { id: "dan", active: true, isGM: false, viewedScene: "A", owns: ["x", "y"], character: "y", staysOwns: 1 }
+  ];
+  check("a co-owner whose own token stayed behind stays with it", ownersToPull(shared, "B").join() === "alice,cara,dan");
   check("nobody: empty", ownersToPull(undefined, "B").length === 0);
 }
 

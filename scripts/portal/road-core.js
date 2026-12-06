@@ -65,9 +65,30 @@ export function partnerScene(road) {
   return (road?.toScene && game.scenes?.get(road.toScene)) || null;
 }
 
-/** The Region at the other end of a road, or null once it is gone. */
+/** The Region a road's flag points at, or null once it is gone. */
 export function partnerRegion(road) {
   return partnerScene(road)?.regions?.get?.(road?.toRegion) ?? null;
+}
+
+/**
+ * The other end of this road end, only if it points back here. A duplicated
+ * or imported scene carries a copy of a road end that still names the
+ * original's partner; that partner doesn't name the copy, so deleting or
+ * changing the copy must never reach it.
+ *
+ * @param {RegionDocument} region
+ * @returns {RegionDocument|null}
+ */
+export function pairedPartner(region) {
+  const other = partnerRegion(getRoadFlag(region));
+  const back = getRoadFlag(other);
+  if (!back || back.toScene !== region?.parent?.id || back.toRegion !== region?.id) return null;
+  return other;
+}
+
+/** The scene name players may see: its navigation name when the GM set one. */
+export function playerSceneName(scene) {
+  return scene?.navName || scene?.name || "";
 }
 
 /**
@@ -77,7 +98,8 @@ export function partnerRegion(road) {
  */
 export function roadSignText(road) {
   if (road?.label) return road.label;
-  const scene = partnerScene(road)?.name ?? t("DAT.Road.Gone");
+  const target = partnerScene(road);
+  const scene = target ? playerSceneName(target) : t("DAT.Road.Gone");
   return t(roadLeadsOn(road) ? "DAT.Road.SignTo" : "DAT.Road.SignFrom", { scene });
 }
 
@@ -119,7 +141,7 @@ export function roadStateFor(scene, region, road) {
   const rows = docs.map((doc) => {
     const isIn = insideArea(tokenCenter(doc, gs), doc.elevation ?? 0, area);
     if (isIn) inside.add(doc.id);
-    return { id: doc.id, inside: isIn, party: isPartyToken({ hasPlayerOwner: doc.actor?.hasPlayerOwner ?? doc.hasPlayerOwner, hidden: doc.hidden }) };
+    return { id: doc.id, inside: isIn, party: isPartyToken(partyFacts(doc)) };
   });
   const state = roadState({ tokens: rows, arrived: road?.arrived ?? [] });
   const byId = new Map(docs.map((d) => [d.id, d]));
@@ -129,6 +151,23 @@ export function roadStateFor(scene, region, road) {
     inside,
     shouldTravel: state.shouldTravel
   };
+}
+
+/** Players logged in now. */
+function onlinePlayers() {
+  return asArray(game.users).filter((u) => u?.active && !u.isGM);
+}
+
+/** What `isPartyToken` reads about a token. */
+export function partyFacts(doc) {
+  const actor = doc?.actor;
+  let ownerOnline = true;
+  if (actor && typeof actor.testUserPermission === "function") {
+    ownerOnline = onlinePlayers().some((u) => {
+      try { return actor.testUserPermission(u, "OWNER"); } catch (_) { return false; }
+    });
+  }
+  return { hasPlayerOwner: actor?.hasPlayerOwner ?? doc?.hasPlayerOwner, hidden: doc?.hidden, ownerOnline };
 }
 
 /** The Region source for one road end, on the floor it was drawn on. */
@@ -222,7 +261,7 @@ export async function updateRoad(region, { mode, label, otherLabel } = {}) {
   if (!requireGM()) return;
   const road = getRoadFlag(region);
   if (!road) throw new Error("That road no longer exists.");
-  const other = partnerRegion(road);
+  const other = pairedPartner(region);
   const otherRoad = getRoadFlag(other);
   const nextMode = ROAD_MODES.includes(mode) ? mode : road.mode;
   const flagA = readRoadFlag({ ...road, mode: nextMode, label: label ?? road.label, arrived: nextMode === road.mode ? road.arrived : [] });
@@ -245,21 +284,25 @@ export async function updateRoad(region, { mode, label, otherLabel } = {}) {
  */
 export async function deleteRoad(region) {
   if (!requireGM()) return;
-  const other = partnerRegion(getRoadFlag(region));
+  const other = pairedPartner(region);
   if (other) await other.delete({ daRoadCascade: true });
   await region.delete({ daRoadCascade: true });
 }
 
-/** The users who own any of these actors, in the shape `ownersToPull` reads. */
-function userRows(actors) {
+/**
+ * The users who own any of these actors, in the shape `ownersToPull` reads.
+ * `stayed` are the party tokens left on the scene the travellers came from.
+ */
+function userRows(actors, stayed) {
+  const owns = (u, a) => { try { return a.testUserPermission(u, "OWNER"); } catch (_) { return false; } };
   return asArray(game.users).map((u) => ({
     id: u.id,
     active: !!u.active,
     isGM: !!u.isGM,
     viewedScene: u.viewedScene ?? null,
-    owns: actors.filter((a) => {
-      try { return a.testUserPermission(u, "OWNER"); } catch (_) { return false; }
-    }).map((a) => a.id)
+    character: u.character?.id ?? null,
+    staysOwns: stayed.filter((d) => d?.actor && owns(u, d.actor)).length,
+    owns: actors.filter((a) => owns(u, a)).map((a) => a.id)
   }));
 }
 
@@ -269,12 +312,16 @@ function userRows(actors) {
  *
  * @param {Scene} scene
  * @param {TokenDocument[]} tokens
+ * @param {Scene|null} [fromScene]  Where they came from, so a co-owner whose own token stayed there isn't moved.
  * @returns {string[]} the ids of the users pulled
  */
-export function pullOwners(scene, tokens) {
+export function pullOwners(scene, tokens, fromScene = null) {
   if (!game.user?.isGM || !scene) return [];
   const actors = [...new Set(tokens.map((tk) => tk?.actor).filter(Boolean))];
-  const ids = ownersToPull(userRows(actors), scene.id);
+  const actorIds = new Set(actors.map((a) => a.id));
+  const stayed = asArray(fromScene?.tokens)
+    .filter((d) => isPartyToken(partyFacts(d)) && !actorIds.has(d.actorId ?? d.actor?.id));
+  const ids = ownersToPull(userRows(actors, stayed), scene.id);
   if (!ids.length) return [];
   if (typeof scene.pullUsers !== "function") {
     console.warn("[DA Toolkit] Scene#pullUsers is missing on this build; players stay on their scene.");
@@ -291,8 +338,13 @@ async function lineUp(dest, created) {
   if (!box || !created.length) return;
   const gs = scene.grid?.size ?? 100;
   const createdIds = new Set(created.map((d) => d.id));
+  const { bottom, top } = roadArea(dest);
+  const sameFloor = (d) => {
+    const e = d.elevation ?? 0;
+    return !(Number.isFinite(bottom) && e < bottom) && !(Number.isFinite(top) && top > (bottom ?? -Infinity) && e >= top);
+  };
   const occupied = asArray(scene.tokens)
-    .filter((d) => !createdIds.has(d.id))
+    .filter((d) => !createdIds.has(d.id) && sameFloor(d))
     .map((d) => ({ x: d.x, y: d.y, width: (d.width ?? 1) * gs, height: (d.height ?? 1) * gs }));
   // Side by side in squares only makes sense on a square or gridless map; on a
   // hex map Foundry's own placement from the teleport stands.
@@ -312,8 +364,12 @@ async function lineUp(dest, created) {
     tokens: created.map((d) => ({ id: d.id, width: d.width, height: d.height })),
     occupied
   });
+  // A spot outside the area could be past a wall or off the map, so a token
+  // that doesn't fit keeps the place Foundry's teleport found inside the area.
+  const fits = (s, d) => s.x >= box.x - 1 && s.y >= box.y - 1
+    && s.x + (d.width ?? 1) * gs <= box.x + box.width + 1 && s.y + (d.height ?? 1) * gs <= box.y + box.height + 1;
   const updates = spots
-    .filter((s) => { const d = scene.tokens.get(s.id); return d && (d.x !== s.x || d.y !== s.y); })
+    .filter((s) => { const d = scene.tokens.get(s.id); return d && !s.overlap && fits(s, d) && (d.x !== s.x || d.y !== s.y); })
     .map((s) => ({ _id: s.id, x: s.x, y: s.y }));
   if (updates.length) await scene.updateEmbeddedDocuments("Token", updates, { animate: false });
 }
@@ -332,11 +388,17 @@ async function lineUp(dest, created) {
  */
 export async function travelRoad(region, { force = false } = {}) {
   if (!requireGM()) return false;
+  // One GM moves the party, so two GMs pressing at once can't move it twice.
+  const active = game.users?.activeGM;
+  if (active && !active.isSelf) {
+    ui.notifications?.warn?.(t("DAT.Road.NotActiveGM", { name: active.name ?? "" }));
+    return false;
+  }
   const scene = region?.parent;
   const road = getRoadFlag(region);
   if (!scene || !road || road.mode !== "gather" || !roadLeadsOn(road)) return false;
   if (_travelling.has(road.linkId)) return false;
-  const dest = partnerRegion(road);
+  const dest = pairedPartner(region);
   if (!dest) { ui.notifications?.warn?.(t("DAT.Road.PartnerGone")); return false; }
   const state = roadStateFor(scene, region, road);
   if (!state.waiting.length) {
@@ -344,7 +406,7 @@ export async function travelRoad(region, { force = false } = {}) {
     return false;
   }
   if (!force && !state.shouldTravel) return false;
-  if (typeof dest.teleportTokens !== "function") {
+  if (typeof dest.teleportTokens !== "function" && typeof dest.teleportToken !== "function") {
     ui.notifications?.error?.(t("DAT.Road.NoTeleport"));
     return false;
   }
@@ -353,11 +415,15 @@ export async function travelRoad(region, { force = false } = {}) {
   try {
     const destScene = dest.parent;
     const level = regionLevelId(dest);
-    const moved = await dest.teleportTokens(state.waiting, {
-      pan: false, placement: "random", snap: true, avoidOccupied: true,
-      ...(level ? { level } : {})
-    });
-    const created = Array.from(moved?.values?.() ?? []).filter(Boolean);
+    const opts = { pan: false, placement: "random", snap: true, avoidOccupied: true };
+    let created = [];
+    if (typeof dest.teleportTokens === "function") {
+      const moved = await dest.teleportTokens(state.waiting, { ...opts, ...(level ? { level } : {}) });
+      created = Array.from(moved?.values?.() ?? []).filter(Boolean);
+    } else {
+      for (const tk of state.waiting) created.push(await dest.teleportToken(tk, opts));
+      created = created.filter(Boolean);
+    }
     // Before anything else sees them standing there.
     const destRoad = getRoadFlag(dest);
     if (destRoad && created.length) {
@@ -365,7 +431,7 @@ export async function travelRoad(region, { force = false } = {}) {
       await dest.update({ [`flags.${MODULE_ID}.${ROAD_FLAG}.arrived`]: arrived });
     }
     try { await lineUp(dest, created); } catch (err) { console.warn("[DA Toolkit] lining up the arrived party failed (non-fatal):", err); }
-    pullOwners(destScene, created);
+    pullOwners(destScene, created, scene);
     ui.notifications?.info?.(t("DAT.Road.Travelled", { count: created.length, scene: destScene.name }));
     return created.length > 0;
   } catch (err) {

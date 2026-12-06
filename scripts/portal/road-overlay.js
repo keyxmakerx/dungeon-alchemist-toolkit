@@ -18,9 +18,10 @@ import { getCurrentLevelId } from "../levels.js";
 import { t } from "../util.js";
 import { drawCanvasLabel } from "./canvas-label.js";
 import { regionCenter, regionLevelIds } from "./portal-core.js";
-import { getSceneRoads, roadStateFor, roadSignText, roadArea, travelRoad, partnerScene, ROAD_COLOR } from "./road-core.js";
+import { getSceneRoads, roadStateFor, roadSignText, roadArea, travelRoad, partnerScene, playerSceneName, ROAD_COLOR } from "./road-core.js";
 import { roadLeadsOn } from "./road-flag.js";
 import { viewerKind, shortNames, roadMessage, pulseAlpha } from "./road-display.js";
+import { insideArea, tokenCenter } from "./road-party.js";
 
 const COLOR = Number.parseInt(ROAD_COLOR.slice(1), 16);
 
@@ -47,6 +48,18 @@ function playerSees(region, center) {
     if (canvas?.scene?.tokenVision === false) return true; // no vision on this scene: all in plain view
     const gs = canvas?.scene?.grid?.size ?? 100;
     return !!vis.testVisibility(center, { tolerance: gs / 2 });
+  } catch (_) {
+    return false;
+  }
+}
+
+/** Whether one of this player's own tokens stands on the road: then they see where they stand. */
+function ownsTokenInside(scene, region) {
+  try {
+    const gs = scene?.grid?.size ?? 100;
+    const area = roadArea(region);
+    const docs = scene?.tokens?.contents ?? [];
+    return docs.some((d) => (d.isOwner || d.actor?.isOwner) && insideArea(tokenCenter(d, gs), d.elevation ?? 0, area));
   } catch (_) {
     return false;
   }
@@ -130,6 +143,7 @@ function sceneMessages(scene, { isGM, gmPresent }) {
   const lines = [];
   for (const { region, road } of getSceneRoads(scene)) {
     if (road.mode !== "gather" || !roadLeadsOn(road)) continue;
+    if (!isGM && region.hidden) continue;   // a road the GM hid isn't mentioned to players
     const state = roadStateFor(scene, region, road);
     if (!state.waiting.length) continue;
     const ownsWaiting = state.waiting.some((d) => d.isOwner || d.actor?.isOwner);
@@ -138,7 +152,7 @@ function sceneMessages(scene, { isGM, gmPresent }) {
       waiting: state.waiting.length,
       party: state.party.length,
       names: joinNames(state.waiting.map((d) => d.name)),
-      road: partnerScene(road)?.name ?? t("DAT.Road.Gone"),
+      road: partnerScene(road) ? (isGM ? partnerScene(road).name : playerSceneName(partnerScene(road))) : t("DAT.Road.Gone"),
       gmPresent
     });
     if (msg) lines.push({ text: t(msg.key, msg.data), sceneId: scene.id, regionId: region.id, scene, region, waiting: state.waiting });
@@ -175,7 +189,8 @@ function renderStrip(lines, isGM) {
       ? t("DAT.Road.OnScene", { scene: line.scene.name, text: line.text })
       : line.text;
     row.appendChild(text);
-    if (isGM) {
+    // Only the GM who moves parties gets the button, so two GMs can't send one party twice.
+    if (isGM && game.users?.activeGM?.isSelf) {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.textContent = t("DAT.Road.TravelNow");
@@ -212,7 +227,7 @@ export function refreshRoadDisplay() {
         if (level && lids.length && !lids.includes(level)) continue;
         const leads = roadLeadsOn(road);
         const c = regionCenter(region);
-        if (!isGM && !playerSees(region, c)) continue;
+        if (!isGM && !playerSees(region, c) && !ownsTokenInside(scene, region)) continue;
         if (road.mode === "gather" && leads) {
           const state = roadStateFor(scene, region, road);
           if (state.waiting.length) {

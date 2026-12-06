@@ -8,7 +8,7 @@
   a sign naming the other scene, such as "To Saltreach Docks".
 - **Two ways a road can move people**, chosen when you make it and changeable
   later:
-  - **Gather the party** (the default): nobody leaves until every player's
+  - **Gather the party** (the default): nobody leaves until every logged-in player's
     token on the map stands on the road. While people wait the road glows
     slowly, players on it see "Waiting for the others to join (2 of 3)", and
     the rest are asked to step into the glowing area. The GM sees who is

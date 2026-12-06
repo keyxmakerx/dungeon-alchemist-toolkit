@@ -5,14 +5,16 @@
  */
 
 /**
- * A party token: one whose actor has a player owner and that the GM hasn't
- * hidden. The one rule for who a road waits for.
+ * A party token: one whose actor has a player owner who is logged in, and that
+ * the GM hasn't hidden. The one rule for who a road waits for: a road waits for
+ * the players at the table, not for an absent player's character.
  *
- * @param {{hasPlayerOwner?:boolean, hidden?:boolean}|null} token
+ * @param {{hasPlayerOwner?:boolean, hidden?:boolean, ownerOnline?:boolean}|null} token
+ *        `ownerOnline`: whether a player who owns it is connected; left out, assumed so.
  * @returns {boolean}
  */
 export function isPartyToken(token) {
-  return !!token?.hasPlayerOwner && !token?.hidden;
+  return !!token?.hasPlayerOwner && !token?.hidden && token?.ownerOnline !== false;
 }
 
 /**
@@ -106,8 +108,10 @@ export function insideArea(point, elevation, area) {
 /**
  * The state of one road: the party on the scene, who of it is waiting on the
  * road, and whether it sets off now. A token that has just arrived on this end
- * stands inside it but isn't waiting until it steps off and back on, so a
- * party never bounces straight back down the road it came by.
+ * stands inside it but doesn't count while only arrivals are there, so a party
+ * never bounces straight back down the road it came by. Once anyone else steps
+ * on, the arrivals still standing there count as waiting too, so a player who
+ * never moved off the road neither blocks the party nor is left behind.
  *
  * @param {object} p
  * @param {{id:string, party:boolean, inside:boolean}[]} p.tokens  The scene's tokens.
@@ -117,7 +121,9 @@ export function insideArea(point, elevation, area) {
 export function roadState({ tokens, arrived = [] }) {
   const justArrived = new Set(arrived);
   const party = (tokens ?? []).filter((tk) => tk?.party).map((tk) => tk.id);
-  const waiting = (tokens ?? []).filter((tk) => tk?.party && tk.inside && !justArrived.has(tk.id)).map((tk) => tk.id);
+  const onRoad = (tokens ?? []).filter((tk) => tk?.party && tk.inside);
+  const someoneNew = onRoad.some((tk) => !justArrived.has(tk.id));
+  const waiting = someoneNew ? onRoad.map((tk) => tk.id) : [];
   return { party, waiting, shouldTravel: waiting.length > 0 && waiting.length === party.length };
 }
 
@@ -137,16 +143,22 @@ export function keepArrived(arrived, insideIds) {
 /**
  * Which users to bring to the destination scene: the logged-in players (never
  * a GM) who own one of the actors that travelled and aren't viewing that scene
- * already. Everyone else stays where they are.
+ * already. A player who co-owns a traveller (a shared hireling, or a table
+ * where everyone owns every character) stays with their own token: they are
+ * moved only when their own character travelled, or when no token of theirs is
+ * left behind. Everyone else stays where they are.
  *
- * @param {{id:string, active:boolean, isGM:boolean, viewedScene:string|null, owns:string[]}[]} users
- *        `owns`: the travelling actor ids this user owns.
+ * @param {{id:string, active:boolean, isGM:boolean, viewedScene:string|null, owns:string[], character?:string|null, staysOwns?:number}[]} users
+ *        `owns`: the travelling actor ids this user owns. `character`: their
+ *        own character's actor id. `staysOwns`: how many party tokens they own
+ *        that stayed on the scene the party left.
  * @param {string} destSceneId
  * @returns {string[]}
  */
 export function ownersToPull(users, destSceneId) {
   return (users ?? [])
     .filter((u) => u?.active && !u.isGM && (u.owns?.length ?? 0) > 0 && u.viewedScene !== destSceneId)
+    .filter((u) => (u.character && u.owns.includes(u.character)) || !(u.staysOwns > 0))
     .map((u) => u.id);
 }
 

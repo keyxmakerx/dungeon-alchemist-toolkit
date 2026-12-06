@@ -262,12 +262,15 @@ Foundry-touching modules, kept thin:
   per scene, then the flags with each other's ids, then the teleports in own
   mode; anything made is removed again if a step fails), `updateRoad` (mode
   and both signs; a mode change adds or removes the teleports),
-  `deleteRoad` (both ends), `travelRoad` (native
+  `deleteRoad` (both ends; an end's partner counts only if its flag points
+  back, so a copied scene's road end never reaches the original's road),
+  `travelRoad` (run only by the active GM; native
   `RegionDocument#teleportTokens` to the other end, the arrived tokens put on
   that end's "just arrived" list, lined up side by side on square and
   gridless maps, and their owners pulled with `Scene#pullUsers`).
 - `road-watch.js` — the active GM's watcher, across every scene: a gather
-  road whose whole party is on it sets off after 1.2 s if that still holds;
+  road whose whole party is on it sets off after 1.2 s if that still holds
+  (one timer per road end);
   tokens that stepped off their arrival end leave its "just arrived" list; a
   token that turns up on an own road's arrival area within 10 s of a token of
   the same actor leaving the other scene has its owners pulled; deleting one
@@ -275,8 +278,8 @@ Foundry-touching modules, kept thin:
   Deletions the module makes itself pass `daRoadCascade` so they aren't
   handled twice.
 - `road-overlay.js` — drawn on every client: a sign over each end on the
-  viewed scene and floor (players see only ends that lead somewhere and
-  aren't hidden), the glow over a gather road while anyone waits on it, and
+  viewed scene and floor (players see only ends that lead somewhere, aren't
+  hidden, and that their tokens can see or stand on), the glow over a gather road while anyone waits on it, and
   a message strip (`.da-road-status`, a polite live region). A player reads
   about their own scene; the GM reads about every scene, with a Travel now
   button per road.
