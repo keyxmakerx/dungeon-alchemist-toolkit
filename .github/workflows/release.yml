@@ -5,10 +5,21 @@ name: Release
 # tag. Foundry reads that module.json through the manifest link
 # (releases/latest/download/module.json), so a world sees an update only when
 # a release is published, and every install of one version is the same code.
+#
+# Run workflow (Actions -> Release, a version like 0.6.0) does the same from
+# main in one step: it builds first, then creates the release with the files
+# on it. A release made by the workflow's own token starts no other workflow,
+# so that path cannot rely on the "published" trigger.
 
 on:
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version, no leading "v" (e.g. 0.6.0)'
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -18,12 +29,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+      # The version is read from an env var, never interpolated into the
+      # script, so a crafted input can't inject shell.
       - name: Check the tag is a version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
-          tag="${GITHUB_REF_NAME}"
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            tag="v${INPUT_VERSION}"
+          else
+            tag="${GITHUB_REF_NAME}"
+          fi
           if ! [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "Release tag must look like v1.2.3, got $tag"; exit 1
           fi
+          echo "TAG=$tag" >> "$GITHUB_ENV"
           echo "VERSION=${tag#v}" >> "$GITHUB_ENV"
       - name: Run the tests
         run: for f in test/*.test.mjs; do node "$f"; done
@@ -32,14 +52,20 @@ jobs:
           repo="https://github.com/${GITHUB_REPOSITORY}"
           jq --arg v "$VERSION" \
              --arg m "$repo/releases/latest/download/module.json" \
-             --arg d "$repo/releases/download/${GITHUB_REF_NAME}/module.zip" \
+             --arg d "$repo/releases/download/${TAG}/module.zip" \
              '.version = $v | .manifest = $m | .download = $d' module.json > module.json.new
           mv module.json.new module.json
       - name: Build the zip
         # Only what Foundry loads, plus the licence and notes. Tests, docs and
         # the sample maps stay out.
         run: zip -r module.zip module.json LICENSE NOTICE README.md CHANGELOG.md scripts styles templates lang
-      - name: Attach to the release
+      - name: Create the release with its files
+        if: github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${GITHUB_REF_NAME}" module.zip module.json --clobber
+        run: gh release create "$TAG" module.zip module.json --target "$GITHUB_SHA" --title "$TAG" --generate-notes --latest
+      - name: Attach to the release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${TAG}" module.zip module.json --clobber
