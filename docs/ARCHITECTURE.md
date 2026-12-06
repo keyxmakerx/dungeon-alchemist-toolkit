@@ -14,7 +14,8 @@ Plain ES modules loaded via `module.json`'s single `esmodules` entry
   the Scenes sidebar button and menu entry, and the Module Settings entry,
 - calls `registerDropImport()` (`drop-import.js`) for the folder drop,
 - calls `registerPortalOverlayHooks()` and `registerPlayerPortalHooks()` to
-  arm the GM and player canvas overlays,
+  arm the GM and player canvas overlays, and `registerRoadOverlayHooks()` and
+  `registerRoadWatch()` for roads between scenes,
 - on `canvasReady`, re-renders an already-open Level Manager so it tracks the
   scene being viewed.
 
@@ -28,6 +29,7 @@ Plain ES modules loaded via `module.json`'s single `esmodules` entry
 | `DA.AddStairs({mode, label, twoWay})` | Each end placed by hand, skipping the options prompt |
 | `DA.LinkStairs()` | Links two selected Regions |
 | `DA.AddFloorToLink(linkId)` | Adds a floor to an existing link |
+| `DA.AddRoad()` | A road from the scene on the canvas to another scene |
 | `DA.StairsManager()`, `DA.AddRegion()` | Retired windows: both open the Level Manager's Stairs tab and say so once |
 
 Write paths are GM-gated via `requireGM()` (`scripts/util.js`), which warns and
@@ -109,7 +111,9 @@ hidden.
 tabs. **Floors** draws the building from the side: a slab per floor, top
 first, and a bar per stair beside the floors it joins, with the selected
 floor's controls underneath. **Stairs** is the one list of every stair,
-teleport and trap in the scene (go to, edit, add a floor, adopt, delete).
+teleport and trap in the scene (go to, edit, add a floor, adopt, delete),
+followed by the roads that start or end on this scene (go to either end,
+edit, delete, add a road).
 Every edit saves as it is made. With no scene open, or a scene with no
 floors, it shows the way into the import instead.
 
@@ -205,9 +209,85 @@ Every overlay and canvas draw is feature-detected and try/catch-wrapped: a
 mismatch with the running Foundry build degrades to "no overlay", never a
 crash. Open live checks (#17): `docs/STAIRS-PORTAL-DESIGN.md`.
 
+## Roads between scenes (`scripts/portal/road-*.js`)
+
+A **road** is two native Regions on two different scenes, each carrying a
+`flags["dungeon-alchemist-toolkit"].road` object (`ROAD_FLAG`) that names the
+other end by scene and Region id. It is a separate flag from the stair one, so
+the stair list, the side view and the stair overlays never see a road. Each
+road has a mode:
+
+- **own** — each end that leads on carries a native `teleportToken` behavior
+  (built by `buildTeleportBehavior` / `replaceTeleportBehavior` in
+  `portal-core.js`, no confirm) whose destination is the other end's Region,
+  so Foundry moves the token and the road works without the module. The
+  module adds only that the token's players' views follow it.
+- **gather** (default) — the ends carry no teleport. Every client works out
+  from token positions who of the party is on the road; when the whole party
+  is, the active GM's client moves them together.
+
+Only GM clients write. Players' clients read the road flags and token
+positions and draw from them; nothing is written for display. With no GM
+connected nothing moves, no view is pulled, and players are told that nobody
+can travel yet.
+
+Pure modules, each with a test file run by plain `node`:
+
+- `road-flag.js` — the flag's shape: `readRoadFlag` keeps only known fields
+  with sane values (ids checked, sign text trimmed and capped, the
+  "just arrived" list capped), `roadFlagPair` builds both ends of a new road,
+  `roadLeadsOn` says whether stepping on an end takes anyone anywhere (the
+  arrival end of a one-way road doesn't). `test/road-flag.test.mjs`.
+- `road-party.js` — `isPartyToken` (the one rule: the actor has a player
+  owner and the token isn't hidden), point-in-shape and point-in-area
+  (rectangle, circle, ellipse, polygon, holes, the floor's elevation range),
+  `roadState` (party, waiting, whether to travel; a token on the "just
+  arrived" list stands on the road but isn't waiting), `keepArrived`,
+  `ownersToPull` (logged-in non-GM owners not already on the destination),
+  `recentlyLeft`. `test/road-party.test.mjs`.
+- `road-arrival.js` — `arrivalSpots`: grid squares for the arriving tokens,
+  row by row inside the arrival area, larger tokens first, skipping squares
+  already taken, widening one ring at a time when the area is full, so no two
+  tokens share a square. `test/road-arrival.test.mjs`.
+- `road-display.js` — `roadMessage` picks each person's message (the GM, a
+  player with a token on the road, anyone else on the scene; with or without
+  a GM connected), `shortNames`, and `pulseAlpha`, the glow's strength over
+  time: a 1.2 s rise and fall, never faster than three flashes a second,
+  steady for reduced motion. `test/road-display.test.mjs`.
+
+Foundry-touching modules, kept thin:
+
+- `road-core.js` — reading roads (`getSceneRoads`, `partnerRegion`,
+  `roadSignText`, `roadStateFor`), and every write: `createRoad` (one Region
+  per scene, then the flags with each other's ids, then the teleports in own
+  mode; anything made is removed again if a step fails), `updateRoad` (mode
+  and both signs; a mode change adds or removes the teleports),
+  `deleteRoad` (both ends), `travelRoad` (native
+  `RegionDocument#teleportTokens` to the other end, the arrived tokens put on
+  that end's "just arrived" list, lined up side by side on square and
+  gridless maps, and their owners pulled with `Scene#pullUsers`).
+- `road-watch.js` — the active GM's watcher, across every scene: a gather
+  road whose whole party is on it sets off after 1.2 s if that still holds;
+  tokens that stepped off their arrival end leave its "just arrived" list; a
+  token that turns up on an own road's arrival area within 10 s of a token of
+  the same actor leaving the other scene has its owners pulled; deleting one
+  end (by any tool) or a whole scene removes the other end and says so.
+  Deletions the module makes itself pass `daRoadCascade` so they aren't
+  handled twice.
+- `road-overlay.js` — drawn on every client: a sign over each end on the
+  viewed scene and floor (players see only ends that lead somewhere and
+  aren't hidden), the glow over a gather road while anyone waits on it, and
+  a message strip (`.da-road-status`, a polite live region). A player reads
+  about their own scene; the GM reads about every scene, with a Travel now
+  button per road.
+- `road-wizard.js` — `startAddRoad` (drag on this scene, a box for the
+  destination scene, mode, road back and sign, then drag the arrival on the
+  destination, which the GM's canvas visits and leaves again) and
+  `editRoadDialog`.
+
 ## Shared modules
 
-- `constants.js` — `MODULE_ID`, `FLOOR_HEIGHT`, `PORTAL_FLAG`, setting keys,
+- `constants.js` — `MODULE_ID`, `FLOOR_HEIGHT`, `PORTAL_FLAG`, `ROAD_FLAG`, setting keys,
   the media-size warning threshold.
 - `levels.js` — `getSceneLevels`, `getCurrentLevelId`, `viewLevel`: the only
   place that reads/switches the active Scene Level.

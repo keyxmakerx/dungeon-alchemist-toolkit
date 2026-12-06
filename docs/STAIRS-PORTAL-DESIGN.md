@@ -147,3 +147,14 @@ Confirming them in a live world is #17. If a check fails, report:
 5. **Stairwell box:** if the box does not open beside the stair, or its
    Place button does not count the ticked floors, it is `promptStairwell` in
    `portal-wizard.js` (`DialogV2`'s `position` and `render` options).
+6. **Roads, own mode:** if a token steps on the road and stays put, the
+   native `teleportToken` behavior refused a destination on another scene
+   (or the player lacks Foundry's create/delete token permissions for it);
+   if it moves but the player's view stays behind, it is `onTokenCreated` in
+   `road-watch.js` (`Scene#pullUsers`, `User#viewedScene`).
+7. **Roads, gather mode:** if the whole party stands on the road and nobody
+   moves, it is `travelRoad` in `road-core.js`
+   (`RegionDocument#teleportTokens`); if they arrive scattered rather than
+   side by side, it is `lineUp` there (the follow-up token update).
+8. **Road glow:** if the waiting party sees no glow, it is `refreshRoadDisplay`
+   in `road-overlay.js` (`canvas.interface`, `canvas.app.ticker`).

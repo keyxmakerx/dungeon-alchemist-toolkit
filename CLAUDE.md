@@ -28,8 +28,10 @@ the `v`), which builds first and creates the release with its files. Never publi
   grouping, the wall mapping and joining of near-touching wall ends, what a
   window does, which floors keep weather off, floor naming and heights, the side view of the building, what a folder drop is,
   floor editing against a stand-in Scene (with Regions following a moved
-  floor), re-wiring a stair link, and spotting export data or see-through
-  floors the importer doesn't handle yet.
+  floor), re-wiring a stair link, roads between scenes (the road flag, who
+  is waiting and when the party travels, where arrivals stand, which message
+  each person sees and the glow's pace), and spotting export data or
+  see-through floors the importer doesn't handle yet.
 - `assets/demo/` — sample Dungeon Alchemist export used in the README preview.
 
 ## Checking a change

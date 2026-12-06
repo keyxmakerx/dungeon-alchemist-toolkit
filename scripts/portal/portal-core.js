@@ -255,7 +255,7 @@ function buildPortalRegionData({ scene, x, y, width, height, levelId, flag, colo
  * @param {boolean} p.revealed       Reveal destination name(s) in the prompt (if supported).
  * @returns {object}
  */
-function buildTeleportBehavior({ destinations, choice, revealed, message = "" }) {
+export function buildTeleportBehavior({ destinations, choice, revealed, message = "" }) {
   const dests = [...destinations];
   const primary = dests[0] ?? null;
   // >1 destination: force the confirm/picker so native doesn't silently pick at random.
@@ -317,12 +317,13 @@ function buildTeleportBehavior({ destinations, choice, revealed, message = "" })
  * Replace a region's teleportToken behavior(s) with a single one pointing at
  * `targets` (or remove it if `targets` is empty). Replacing — rather than
  * appending — keeps re-linking/editing idempotent instead of stacking duplicates.
+ * Roads use it too, with a destination on another scene.
  *
  * @param {RegionDocument} region
  * @param {string[]} targets   Destination Region UUIDs (empty = remove teleport).
  * @param {{choice:boolean,revealed:boolean}} preset
  */
-async function replaceTeleportBehavior(region, targets, preset, message = "") {
+export async function replaceTeleportBehavior(region, targets, preset, message = "") {
   const behaviors = region.behaviors?.contents ?? Array.from(region.behaviors ?? []);
   const stale = behaviors.filter((b) => b.type === "teleportToken").map((b) => b.id);
   if (stale.length) await region.deleteEmbeddedDocuments("RegionBehavior", stale);

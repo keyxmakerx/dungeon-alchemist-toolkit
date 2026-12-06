@@ -1,3 +1,27 @@
+# Unreleased
+
+## [Added]
+- **Roads between scenes.** Stairs join floors; a road joins two maps. In the
+  Level Manager's Stairs tab, press **Add a road**, drag the road on this map
+  (usually at its edge), pick the scene it leads to, then drag where the party
+  arrives there. A road back is made too unless you untick it. Each end shows
+  a sign naming the other scene, such as "To Saltreach Docks".
+- **Two ways a road can move people**, chosen when you make it and changeable
+  later:
+  - **Gather the party** (the default): nobody leaves until every player's
+    token on the map stands on the road. While people wait the road glows
+    slowly, players on it see "Waiting for the others to join (2 of 3)", and
+    the rest are asked to step into the glowing area. The GM sees who is
+    waiting on every map and can press **Travel now**. The party arrives
+    side by side, and their players' views follow them.
+  - **Players go on their own**: each token travels the moment it steps on
+    the road, through Foundry's own teleport, and its player's view follows.
+- Roads are listed in the Stairs tab of both maps, where you can go to
+  either end, edit them or delete them. Deleting either end, or one of the
+  two maps, removes the other end too.
+- A game master has to be connected for a gathered party to travel and for
+  players' views to follow; without one nobody moves and players are told so.
+
 # 0.6.0
 
 The first published release since 0.5.3. Everything below reached main after
