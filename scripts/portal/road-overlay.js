@@ -35,6 +35,23 @@ let _strip = null;
 /** What the strip last said, so screen readers aren't told the same thing twice. */
 let _stripKey = "";
 
+/**
+ * Whether this player can see a road's spot right now. The map layer sits
+ * above the fog, so without this a sign behind a wall would give the road
+ * away. If Foundry can't answer, the sign is hidden rather than leaked.
+ */
+function playerSees(region, center) {
+  try {
+    const vis = canvas?.visibility;
+    if (!center || typeof vis?.testVisibility !== "function") return false;
+    if (canvas?.scene?.tokenVision === false) return true; // no vision on this scene: all in plain view
+    const gs = canvas?.scene?.grid?.size ?? 100;
+    return !!vis.testVisibility(center, { tolerance: gs / 2 });
+  } catch (_) {
+    return false;
+  }
+}
+
 function reducedMotion() {
   try { return !!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches; } catch (_) { return false; }
 }
@@ -194,6 +211,8 @@ export function refreshRoadDisplay() {
         const lids = regionLevelIds(region);
         if (level && lids.length && !lids.includes(level)) continue;
         const leads = roadLeadsOn(road);
+        const c = regionCenter(region);
+        if (!isGM && !playerSees(region, c)) continue;
         if (road.mode === "gather" && leads) {
           const state = roadStateFor(scene, region, road);
           if (state.waiting.length) {
@@ -206,7 +225,6 @@ export function refreshRoadDisplay() {
           }
         }
         if (!leads && !isGM) continue;   // a one-way arrival leads nowhere: no sign for players
-        const c = regionCenter(region);
         if (c) layer.addChild(drawCanvasLabel(c, roadSignText(road), { bg: COLOR, bgAlpha: 0.9, fontSize: 15 }));
       }
     }
@@ -250,6 +268,8 @@ export function registerRoadOverlayHooks() {
   }
   Hooks.on("updateScene", () => scheduleRefresh());
   Hooks.on("userConnected", () => scheduleRefresh());
+  // A player's signs follow what their tokens can see.
+  Hooks.on("sightRefresh", () => { if (!game.user?.isGM) scheduleRefresh(); });
   // A changed reduced-motion setting takes effect without a reload.
   try { window.matchMedia?.("(prefers-reduced-motion: reduce)")?.addEventListener?.("change", () => scheduleRefresh()); } catch (_) { /* ignore */ }
 }
