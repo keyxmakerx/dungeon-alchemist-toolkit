@@ -79,6 +79,8 @@ console.log("E: who waits and when the party sets off");
   check("one stepped off and back on: the one who never left counts again, and they go", s.waiting.join() === "a,b" && s.shouldTravel);
   s = roadState({ tokens: [tk("a", true, true), tk("b", true, true), tk("c", true, false)], arrived: ["b"] });
   check("an arrival still on the road waits with the newcomer, but not without c", s.waiting.join() === "a,b" && !s.shouldTravel);
+  s = roadState({ tokens: [tk("scout", true, true), tk("a", true, true), tk("b", true, true)], arrived: ["scout", "a", "b"] });
+  check("a scout already there when the party arrived is on the arrived list: no bounce", !s.shouldTravel && s.waiting.length === 0);
   check("no tokens at all", roadState({ tokens: undefined }).shouldTravel === false);
 }
 

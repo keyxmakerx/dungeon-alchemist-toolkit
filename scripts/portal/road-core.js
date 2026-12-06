@@ -138,10 +138,11 @@ export function roadStateFor(scene, region, road) {
   const area = roadArea(region);
   const docs = asArray(scene?.tokens);
   const inside = new Set();
+  const players = onlinePlayers();
   const rows = docs.map((doc) => {
     const isIn = insideArea(tokenCenter(doc, gs), doc.elevation ?? 0, area);
     if (isIn) inside.add(doc.id);
-    return { id: doc.id, inside: isIn, party: isPartyToken(partyFacts(doc)) };
+    return { id: doc.id, inside: isIn, party: isPartyToken(partyFacts(doc, players)) };
   });
   const state = roadState({ tokens: rows, arrived: road?.arrived ?? [] });
   const byId = new Map(docs.map((d) => [d.id, d]));
@@ -158,12 +159,16 @@ function onlinePlayers() {
   return asArray(game.users).filter((u) => u?.active && !u.isGM);
 }
 
-/** What `isPartyToken` reads about a token. */
-export function partyFacts(doc) {
+/**
+ * What `isPartyToken` reads about a token.
+ * @param {TokenDocument} doc
+ * @param {User[]} [players]  The logged-in players, when the caller already has them.
+ */
+export function partyFacts(doc, players = onlinePlayers()) {
   const actor = doc?.actor;
   let ownerOnline = true;
   if (actor && typeof actor.testUserPermission === "function") {
-    ownerOnline = onlinePlayers().some((u) => {
+    ownerOnline = players.some((u) => {
       try { return actor.testUserPermission(u, "OWNER"); } catch (_) { return false; }
     });
   }
@@ -427,7 +432,11 @@ export async function travelRoad(region, { force = false } = {}) {
     // Before anything else sees them standing there.
     const destRoad = getRoadFlag(dest);
     if (destRoad && created.length) {
-      const arrived = [...new Set([...destRoad.arrived, ...created.map((d) => d.id)])];
+      // Anyone already standing there counts as arrived too: otherwise a scout
+      // waiting on the far end would count as someone new and send the whole
+      // party straight back.
+      const already = [...roadStateFor(destScene, dest, destRoad).inside];
+      const arrived = [...new Set([...destRoad.arrived, ...already, ...created.map((d) => d.id)])];
       await dest.update({ [`flags.${MODULE_ID}.${ROAD_FLAG}.arrived`]: arrived });
     }
     try { await lineUp(dest, created); } catch (err) { console.warn("[DA Toolkit] lining up the arrived party failed (non-fatal):", err); }
