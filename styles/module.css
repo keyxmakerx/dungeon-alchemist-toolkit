@@ -179,6 +179,8 @@ button.da-slab.is-ground { border-bottom: 3px solid color-mix(in srgb, currentCo
 .da-link-text { flex: 1 1 12rem; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
 .da-link-text span { font-size: var(--font-size-12, 12px); }
 .da-link-actions { display: flex; flex-wrap: wrap; gap: 0 0.15rem; }
+/* Roads come after the stairs, set off by a hairline. */
+.da-row--roads { padding-top: 0.6rem; border-top: 1px solid var(--da-line); }
 
 /* ── Import window ───────────────────────────────────────────── */
 .da-import [hidden] { display: none !important; }
@@ -294,6 +296,7 @@ button.da-slab.is-ground { border-bottom: 3px solid color-mix(in srgb, currentCo
 .da-level-tooltip,
 .da-portal-card,
 .da-place-banner,
+.da-road-status,
 .da-dropzone-label {
   background: var(--color-cool-5-90, rgba(11, 10, 19, 0.92));
   color: var(--color-light-2, #efe6d8);
@@ -332,6 +335,23 @@ button.da-slab.is-ground { border-bottom: 3px solid color-mix(in srgb, currentCo
 .da-place-level { max-width: 16rem; width: auto; }
 .da-place-banner [hidden] { display: none !important; }
 
+/* Who is waiting at a road. It sits above the hotbar and the placement
+   banner, never takes the pointer except on its buttons, and is read out
+   politely when it changes. */
+.da-road-status {
+  position: fixed; bottom: 150px; left: 50%; transform: translateX(-50%); z-index: 64;
+  max-width: min(640px, 92vw);
+  padding: 0.4rem 0.75rem;
+  display: flex; flex-direction: column; gap: 0.3rem;
+  font-size: var(--font-size-13, 13px);
+  pointer-events: none;
+}
+.da-road-status[hidden] { display: none; }
+.da-road-msg { display: flex; align-items: center; gap: 0.6rem; }
+.da-road-msg span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.da-road-msg button { pointer-events: auto; width: auto; flex: 0 0 auto; white-space: nowrap; }
+.da-road-msg button:focus-visible { outline: 2px solid var(--color-light-2, #efe6d8); outline-offset: 2px; }
+
 /* Shown while a folder is dragged in from the desktop. It never takes the
    pointer, so drops still reach whatever is underneath. */
 .da-dropzone {
@@ -357,6 +377,13 @@ button.da-slab.is-ground { border-bottom: 3px solid color-mix(in srgb, currentCo
 .da-stairs-opts select,
 .da-stairs-opts input[type="text"] { width: 100%; }
 .da-stairs-opts-check { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.25rem; }
+
+/* The road box: each way of travelling is a choice with a line under it. */
+.da-road-opts fieldset { margin: 0 0 0.5rem; padding: 0.4rem 0.6rem; display: flex; flex-direction: column; gap: 0.35rem; }
+.da-stairs-opts label.da-road-mode { display: flex; align-items: flex-start; gap: 0.45rem; margin: 0; }
+.da-road-mode input { margin-top: 0.2rem; flex: 0 0 auto; }
+.da-road-mode > span { display: flex; flex-direction: column; }
+.da-road-mode .hint { margin: 0.1rem 0 0; font-size: var(--font-size-12, 12px); }
 
 /* Crosshair while a spot is being picked on the map. */
 body.da-region-picking,

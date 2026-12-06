@@ -6,7 +6,8 @@
  * floor nobody can reach is visible at a glance. The selected floor's actions
  * sit underneath and save as they are made.
  *
- * Stairs tab: the one list of every stair, teleport and trap on the scene.
+ * Stairs tab: the one list of every stair, teleport and trap on the scene,
+ * and below it the roads from this scene to others.
  *
  * It manages the scene on the canvas, or a scene it was opened for from the
  * Scenes list. Everything is read from native data (`scene.levels`,
@@ -24,6 +25,9 @@ import { heightsAfterEdit } from "./floor-naming.js";
 import { linkLeadsBack } from "./portal/link-rules.js";
 import { WINDOW_MODES } from "./windows.js";
 import { describeWindows, applyWindowMode } from "./windows-apply.js";
+import { getSceneRoads, getRoadFlag, partnerScene, partnerRegion, roadSignText, deleteRoad } from "./portal/road-core.js";
+import { roadLeadsOn } from "./portal/road-flag.js";
+import { startAddRoad, editRoadDialog } from "./portal/road-wizard.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -87,6 +91,30 @@ function describeLink(linkId, entries, levelsAsc) {
   };
 }
 
+/**
+ * Everything the Stairs tab shows about one road end on the managed scene.
+ *
+ * @param {RegionDocument} region
+ * @param {object} road  Its road flag.
+ */
+function describeRoad(region, road) {
+  const other = partnerScene(road)?.name ?? t("DAT.Road.Gone");
+  const leads = roadLeadsOn(road);
+  const parts = [
+    t("DAT.Road.Kind"),
+    t(leads ? "DAT.Road.WhereTo" : "DAT.Road.WhereFrom", { scene: other }),
+    t(`DAT.Road.Mode.${road.mode}`)
+  ];
+  if (!road.twoWay) parts.push(t("DAT.Road.OneWay"));
+  return {
+    regionId: region.id,
+    label: roadSignText(road),
+    where: parts.join(" · "),
+    hasOther: !!partnerRegion(road),
+    warn: partnerRegion(road) ? "" : t("DAT.Road.PartnerGone")
+  };
+}
+
 export class DALevelManager extends HandlebarsApplicationMixin(ApplicationV2) {
   /** Scene this window was opened for; null follows the scene on the canvas. */
   _sceneId = null;
@@ -131,7 +159,11 @@ export class DALevelManager extends HandlebarsApplicationMixin(ApplicationV2) {
       addFloorStair: DALevelManager.#onAddFloorStair,
       adoptStair: DALevelManager.#onAdoptStair,
       removeStair: DALevelManager.#onRemoveStair,
-      setWindows: DALevelManager.#onSetWindows
+      setWindows: DALevelManager.#onSetWindows,
+      addRoad: DALevelManager.#onAddRoad,
+      gotoRoad: DALevelManager.#onGotoRoad,
+      editRoad: DALevelManager.#onEditRoad,
+      removeRoad: DALevelManager.#onRemoveRoad
     }
   };
 
@@ -277,6 +309,8 @@ export class DALevelManager extends HandlebarsApplicationMixin(ApplicationV2) {
       todo,
       windows,
       links: links.map((k) => ({ ...k, focus: k.linkId === this._focusLink })),
+      roads: getSceneRoads(scene).map(({ region, road }) => describeRoad(region, road))
+        .sort((a, b) => a.label.localeCompare(b.label)),
       selected: {
         name: sel?.name || t("DAT.Dash.UnnamedFloor"),
         bottom: sel?.elevation?.bottom ?? 0,
@@ -646,6 +680,62 @@ export class DALevelManager extends HandlebarsApplicationMixin(ApplicationV2) {
       ui.notifications?.info?.(t("DAT.Stairs.Deleted"));
     } catch (err) {
       ui.notifications?.error?.(t("DAT.Stairs.DeleteFailed", { error: err.message }));
+      console.error(err);
+    }
+    this.render();
+  }
+
+  /** Add a road to another scene, starting on this one. */
+  static async #onAddRoad() {
+    if (!(await this._ensureViewed())) return;
+    try { await startAddRoad(this.scene); }
+    catch (err) { ui.notifications?.error?.(t("DAT.Road.CreateFailed", { error: err.message })); console.error(err); }
+    this.render();
+  }
+
+  /**
+   * Show a road end on the map: this scene's end, or with `data-far` the end
+   * on the other scene, which opens that scene for the GM alone.
+   */
+  static async #onGotoRoad(_event, target) {
+    const region = this.scene?.regions?.get(target?.dataset?.regionId);
+    if (!region) { ui.notifications?.warn?.(t("DAT.Road.Gone")); return; }
+    let end = region;
+    if (target?.dataset?.far) {
+      end = partnerRegion(getRoadFlag(region));
+      if (!end) { ui.notifications?.warn?.(t("DAT.Road.PartnerGone")); return; }
+      try { await end.parent.view(); } catch (err) { ui.notifications?.error?.(t("DAT.Dash.OpenFailed", { error: err.message })); return; }
+    } else if (!(await this._ensureViewed())) return;
+    const levelId = regionLevelId(end);
+    if (levelId) { try { await viewLevel(levelId); } catch (_) { /* still pan to it */ } }
+    const c = regionCenter(end);
+    if (c && typeof canvas?.animatePan === "function") canvas.animatePan({ x: c.x, y: c.y, duration: 250 });
+  }
+
+  static async #onEditRoad(_event, target) {
+    const region = this.scene?.regions?.get(target?.dataset?.regionId);
+    if (!region) { ui.notifications?.warn?.(t("DAT.Road.Gone")); return; }
+    await editRoadDialog(region);
+    this.render();
+  }
+
+  /** Remove both ends of a road, after a confirm that names the other scene. */
+  static async #onRemoveRoad(_event, target) {
+    const region = this.scene?.regions?.get(target?.dataset?.regionId);
+    if (!region) { ui.notifications?.warn?.(t("DAT.Road.Gone")); return; }
+    const other = partnerScene(getRoadFlag(region))?.name ?? t("DAT.Road.Gone");
+    const ok = await foundry.applications.api.DialogV2.confirm({
+      window: { title: t("DAT.Road.DeleteTitle") },
+      content: `<p>${esc(t("DAT.Road.DeleteConfirm", { scene: other }))}</p>`,
+      rejectClose: false,
+      modal: true
+    }).catch(() => false);
+    if (!ok) return;
+    try {
+      await deleteRoad(region);
+      ui.notifications?.info?.(t("DAT.Road.Deleted"));
+    } catch (err) {
+      ui.notifications?.error?.(t("DAT.Road.DeleteFailed", { error: err.message }));
       console.error(err);
     }
     this.render();

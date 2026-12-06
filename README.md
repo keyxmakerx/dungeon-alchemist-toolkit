@@ -45,7 +45,7 @@ After the import the new scene opens with the Level Manager beside it, showing a
 The toolkit's home window, GM only. Open it from the toolbar button in the Token controls (switch it off with the *Toolbar button* client setting), from **Floors and stairs** in a scene's right-click menu in the Scenes sidebar, from Module Settings, or with `DA.open()`. It follows the scene you are viewing; opened from a scene's menu it stays on that scene. Every change saves as you make it.
 
 - **Floors** tab: the building from the side. Each floor is a slab, top floor first; each stair is a bar beside the floors it joins (green stairs, blue teleport, red trap, dashed for one made with the old tool). A floor that cannot be reached from the start floor says *No way up yet* or *No way down yet*. Click a floor to view it; below the picture you can rename it, replace its image, remove it, set its height, make it the start floor, move it up or down, and add stairs on it. **Add a floor** and a shortcut to **Foundry's Levels tab** (what each floor shows of the others) are at the bottom.
-- **Stairs** tab: every stair, teleport and trap in the scene, with **Go to**, **Edit**, **Add a floor** and **Delete**. Areas made with the old region tool are listed here too, marked *made with the old tool*, with **Adopt**.
+- **Stairs** tab: every stair, teleport and trap in the scene, with **Go to**, **Edit**, **Add a floor** and **Delete**. Areas made with the old region tool are listed here too, marked *made with the old tool*, with **Adopt**. Below them, the roads from this scene to others, with **Add a road**.
 
 ### Stairs (`DA.AddStairs()`)
 
@@ -62,6 +62,18 @@ Foundry behaviors, not bugs here: two linked teleport regions can ping-pong a to
 
 > **Status:** pending live confirmation in a running v14 world (no Foundry runtime in CI), #17. Design: `docs/STAIRS-PORTAL-DESIGN.md`; code map: `docs/ARCHITECTURE.md`.
 
+### Roads between scenes (`DA.AddRoad()`)
+
+Stairs join floors inside one scene; a road joins two scenes. The party walks onto a road sign at the edge of one map and arrives on another.
+
+- **Setting one up.** In the Level Manager's Stairs tab, press **Add a road**. Drag the road on the map you are viewing, pick the scene it leads to and how people travel, then drag where the party arrives: your map switches to that scene for this step and comes back afterwards (players' views don't move). A road back is made at the same time unless you untick it. Each end shows a sign naming the other scene, such as *To Saltreach Docks*; you can type your own.
+- **Gather the party** (the default). Stepping on the road moves nobody yet. While anyone waits, the road glows slowly for everyone on that scene (a steady glow if their system asks for reduced motion). Players on the road read *Waiting for the others to join (2 of 3)*; the others read who is waiting and are asked to step into the glowing area. When every visible token of a logged-in player on the scene stands on the road, the party travels together (an absent player's character doesn't hold everyone up): they arrive side by side on the grid, and their players' views follow. You see who is waiting on every scene, with a **Travel now** button that sends whoever is waiting at once. Anyone not waiting stays where they are, and players on different scenes is fine.
+- **Players go on their own.** A token that steps on the road travels at once, through Foundry's own teleport, so the road works even with the toolkit switched off. Its players' views follow it.
+- Roads are listed in the Stairs tab of both scenes, with **Go to**, **Go to other end**, **Edit** (how people travel, each sign) and **Delete**. Deleting either end, in the list or with Foundry's own Region tools, removes the other end too, and so does deleting one of the two scenes.
+- **A game master must be connected** for a gathered party to travel, and for players' views to follow their tokens: the moves are made by the GM's client. With no GM connected nobody moves, and players are told so.
+- Tokens that have just arrived on a road don't set it off on their own, so a party never bounces straight back. Once someone else steps on, anyone still standing there counts as waiting too.
+- When a token travels, the players who own it follow, except a co-owner whose own character stayed behind: they stay with it.
+
 ## Usage
 
 The API is `game.modules.get("dungeon-alchemist-toolkit").api`, aliased to `DA`:
@@ -72,6 +84,7 @@ DA.Importer();          // open the import window
 DA.AddStairs();         // a stairwell in one go; DA.AddStairs({ mode, label, twoWay }) places each end by hand
 DA.LinkStairs();        // link two selected Regions into a pair
 DA.AddFloorToLink(id);  // add another floor to an existing stair
+DA.AddRoad();           // a road from the scene you are viewing to another scene
 DA.StairsManager();     // retired: opens the Level Manager's Stairs tab
 DA.AddRegion();         // retired: opens the Level Manager's Stairs tab
 ```

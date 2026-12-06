@@ -48,7 +48,7 @@ function hasSight(token, point) {
       return canvas.visibility.testVisibility(point, { object: token });
     }
   } catch (_) { /* fall through */ }
-  return true; // can't test -> don't hide
+  return false; // can't test -> no label, rather than one showing through a wall
 }
 
 function ensureLayer() {

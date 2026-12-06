@@ -114,6 +114,34 @@
   {{else}}
   <p class="da-muted">{{localize "DAT.Dash.NoStairsAll"}}</p>
   {{/if}}
+
+  <div class="da-row da-row--roads">
+    <h3 class="da-hd da-grow">{{localize "DAT.Road.ListHd"}}</h3>
+    <button type="button" data-action="addRoad" data-tooltip="{{localize "DAT.Road.AddHint"}}">{{localize "DAT.Road.Add"}}</button>
+  </div>
+  {{#if roads.length}}
+  <ul class="da-links">
+    {{#each roads}}
+    <li class="da-link" data-region-id="{{this.regionId}}">
+      <div class="da-link-text">
+        <b>{{this.label}}</b>
+        <span class="da-muted">{{this.where}}</span>
+        {{#if this.warn}}<span class="da-warn">{{this.warn}}</span>{{/if}}
+      </div>
+      <div class="da-link-actions">
+        <button type="button" class="da-quiet" data-action="gotoRoad" data-region-id="{{this.regionId}}">{{localize "DAT.Dash.GoTo"}}</button>
+        {{#if this.hasOther}}
+        <button type="button" class="da-quiet" data-action="gotoRoad" data-region-id="{{this.regionId}}" data-far="1">{{localize "DAT.Road.GoToOther"}}</button>
+        {{/if}}
+        <button type="button" class="da-quiet" data-action="editRoad" data-region-id="{{this.regionId}}">{{localize "DAT.Dash.Edit"}}</button>
+        <button type="button" class="da-quiet da-danger" data-action="removeRoad" data-region-id="{{this.regionId}}">{{localize "DAT.Dash.Delete"}}</button>
+      </div>
+    </li>
+    {{/each}}
+  </ul>
+  {{else}}
+  <p class="da-muted">{{localize "DAT.Road.NoneYet"}}</p>
+  {{/if}}
   {{/if}}
 
   {{else}}
