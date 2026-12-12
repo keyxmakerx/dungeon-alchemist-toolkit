@@ -1,0 +1,2796 @@
+{
+ "name": "Lions Gate",
+ "width": 13800,
+ "height": 11700,
+ "grid": {
+  "type": 1,
+  "size": 150,
+  "color": "#000000",
+  "alpha": 0.2,
+  "distance": 5.0,
+  "units": "ft"
+ },
+ "environment": {
+  "darknessLevel": 0.0,
+  "globalLight": {
+   "enabled": true
+  }
+ },
+ "shiftX": 0,
+ "shiftY": 0,
+ "padding": 0.0,
+ "levels": [
+  {
+   "name": "Layer_00",
+   "_id": "sl6TrnGqBkhrMnU3",
+   "elevation": {
+    "top": 0,
+    "bottom": -10,
+    "topInclusive": false
+   },
+   "visibility": {
+    "levels": []
+   },
+   "background": {
+    "alphaThreshold": 0.75,
+    "src": "data:image/webp;base64,UklGRmQCAABXRUJQVlA4WAoAAAAQAAAALQAAJgAAQUxQSNUAAAABgLJt2/LknbvhTtxB3i/gIJHdqrtMKjSH5tKo3lax5Jbc3d39hntojIgJEP+Y1kQ8OfV1SlIiasXsj3Q7Vsgr/K2U8EowO8+OFfOKsEJesYfZsSIPs/OKMRfPgaXdsW7jMd086yJGAslmWY/rBij8gLZmQhTuR/quL+K1yzsMQkJPeMchSMgxb8uCBBzwhhWIZYOXKVDzHq8MkiaPrLxx/mknDkgIhV9NV0dLeUTb7NzsRL+7r762srS9c7Bu7uHVQ778A6BSo5QJ1N8WFRmdZ1OJvzUAVlA4IGgBAABwBwCdASouACcAPm0skkakIiGhKrVdUIANiWURQErYHCHzWmBWwGPamGbF3Hq1uBjb6KkbiD/DhuZ6aQbg81qqnx1pQAD++37cVKW51YvUFnv8LtSPyzMmrTWpjM4tJTWmhMm9ftr//dZMYho7hNE8LIohu2roiHJVPvpzLBnzzUebW++mkmiWMHIVo2+U1ODn9sh0ohJHS0CIKoknwCQmdehX3uFBYGyq6a7QJeFYvYBoFd6SPAz9EC87t0xWGbqupiQaqV69qEBSqNk5pOeaNI+a/+hsjyDNunLGn5I5Hx4FTTEXDsSbg0Xa5RUWl9mGKkCKB/42FKp8A1o4LFhh769yrTd9/F9fen6ChGq0P/U8gSQC+5lAsRtku1SbOARa+bXM/iV2n/uEf/+37f512+oIJM8B+RJvZf4L9n6Ssc3Fc9/vrN/v8vSC9T+xgFUpsyR45rk+FJ7/1vRVty3zCJmd5GgAAAA="
+   }
+  },
+  {
+   "name": "Layer_01",
+   "_id": "QzFJwA4xudXWtt8h",
+   "elevation": {
+    "top": 10,
+    "bottom": 0,
+    "topInclusive": false
+   },
+   "visibility": {
+    "levels": [
+     "sl6TrnGqBkhrMnU3"
+    ]
+   },
+   "background": {
+    "alphaThreshold": 0.75,
+    "src": "data:image/webp;base64,UklGRlwCAABXRUJQVlA4WAoAAAAQAAAALQAAJgAAQUxQSJ0AAAABBre1tq0JOkhcKmyEWEuXKjVd2MR3yA4c9nE6d//+8+Hl90XEBNAfMy/J4MAxyAkUqpSLRAWyZZLyMHW2AJ9ozURLPtLhdrugmQrTNifkDQussPilVDwVFh6wDiEsPqHHsGCHxQFMXmGtVRijbUxYYf1ctRP2WoXV0Y5VmDfGGvgwamE1U4INLP4/dbG6IlEC782pn8AjEWGFUn9UAFZQOCCYAQAAEAkAnQEqLgAnAD5tLJRHJCIiISq1XACADYlAFef/6Ge7fbIpQFWzh02dDGP/NFhV26k7MzdFHNNimpfN67gtjC6yp8MXR+RLZ9AdJuIwyOnAAP65Fgc/ALiAP2+VbhQpUBVDo3KjyyutnjUao55pKi9krO/DvUN4gSPEg7SJQJRzmhCFn2Rm8s4Wq7sJj9BcvuXJuos/ypkt2TbXhb6M1Egheo5t5+gQKptQqSOV0tcUHRF5gh1q0xDAnjUDFNIO4cHH9kDzp2bnNr3/fhwNuiSsUHkC5zKIxY0HiufiQDHmOktaR2ptAt3HANYI5JqInLsprb8r4XjkGx2a46Sod3GImtsjQ63/5Zs42i5QRkPvQ1kJM/o4f+V430FyMMle/ZukbkWb1qgr4E4J1qKwNB304RdVdLM1s0EILagZuskRBCDcopUZ7n1dSujDLT2oKjEttqDRrJ2V8jwI5IJTiUGtcDRqtx0rCWUO4kDZ1UAc/R5rrpzbLIINDcXWHK3YzVZ2GEfuJykql+Tb//jeBNJPcUXjwAAA"
+   }
+  },
+  {
+   "name": "Layer_02",
+   "_id": "y20Z6ZDJ96EUztjD",
+   "elevation": {
+    "top": 20,
+    "bottom": 10,
+    "topInclusive": false
+   },
+   "visibility": {
+    "levels": [
+     "sl6TrnGqBkhrMnU3",
+     "QzFJwA4xudXWtt8h"
+    ]
+   },
+   "background": {
+    "alphaThreshold": 0.75,
+    "src": "data:image/webp;base64,UklGRuACAABXRUJQVlA4WAoAAAAQAAAALQAAJgAAQUxQSJQBAAABkHNt2yFJ99c9tj2zjpjZGxnRnslmovkFa9veqo7WNmq/tW3btq3a8y6qC1mHETEBxEwrSqG0IhDlmvnTYNp8lGtvuDWmwVQDtwE1HQyDmgZDZr0occWth8LQNsXxIacGmXiCyivxTml7no2H8c925XeeZpqRiPW6N157an3+9w7tuPnxJZ2crC89tvadOHny5Clbzmnd011fEfku0ddfzcq6ul7c93XXbKT1ddv7iSP/H3XTXpeQsM6+OXrkyJEjx6z49vybNbKZO6gReZ3M//HW97kw77sVDxB/QkRq8Dx7wdhtHRxIXLtYqcVrE/k/1GfH2IWRkIfEWvWAsBPzlyu1fD5Rw5CsPDT9+HT2tKHpKRRAcsMTc2HeiUbJUEBqGB8r5f/dR41nK9Yf2S8PCgoeyP4j61Y+M09qc7ZhGh3cdTy2aeeZVZf1JXm2bdMd+2pBwVX7zsatz+SSvmJdO7LrYid3pEIaSVTJcmjePhdyO7SE5VJFEmmQir9du1XH4zK+ultX/FXKwXelYlFBe4npAlZQOCAmAQAAsAcAnQEqLgAnAD5pLJFFpCKhmqqsAEAGhLOAZfj/94gHWBigxgNIEzIVse1nMH3482XLtnMPCCFJBmsfrSwYOt3iMP8RkAD++jqWrteAMHo+OPlynaeSs6jVwDaqy2C7lg9PFKyap8jbyjdNcaD9F9lFdJM/wDmg+IwPFhAeFgmABYcYhziJ/rs/dWXHuuKZ740N5VL6LszTrhMnYUasb5VRpFZTe3twrj9kz4Ntws2YvKBWtVp77rr2MYraAI6WTjitucvwGz3rce5ibV+GECRNw+mZ36VvxxifyFGX6Edtpkkyn+rC+etZ9EuM9TtIJI2BDO3yAhOHdIXtPslSy4gpAA1owXte7/A1BC8sRb1+g0vQ7Z+h7jjqmIk9TStMZHBvfAAA"
+   }
+  },
+  {
+   "name": "Layer_03",
+   "_id": "jxiYCqfsqJjOQu7R",
+   "elevation": {
+    "top": 30,
+    "bottom": 20,
+    "topInclusive": false
+   },
+   "visibility": {
+    "levels": [
+     "sl6TrnGqBkhrMnU3",
+     "QzFJwA4xudXWtt8h",
+     "y20Z6ZDJ96EUztjD"
+    ]
+   },
+   "background": {
+    "alphaThreshold": 0.75,
+    "src": "data:image/webp;base64,UklGRpgCAABXRUJQVlA4WAoAAAAQAAAALQAAJgAAQUxQSFcBAAABBjnYth1787xfbNvG5G8M99TWlqndOMW2k60abdu2Ntt2+xbvp3q8n4iYAPw/Fo5bI0d/OQpIMXCNVbGrQWoAWQImX3RT+e7dPYvAu3ZGzKth5uru+6NhtWIDn/m0dYNy/fk3h6PB8s6G02f5HPihPL2BK8zNlaYvnH1ZoL85d0WanmtOr1kr8byl5sfaq3K1hjUfL9TW/NjyXGJtjW4OqJR45EU/ui873kjgk8vc6UevRxKVZFUbWlS/uUQhtKKFhIXFmlCUbK5fNKRZEV4EF1cFMLueUD+H1K4ugJewohR+FEqunjkn2wntnOPpSqHkJ8jGxP4BAGt7y28uHL97n7wxgBuSd49beLO8b80AgP5Ec0nDI8w81Dgs91X1H5V3lvNdebS/ap8caRwaYebhJHPGCXdnEvRp6YTsmTqB7yaQvUKFSFcyzZGkFpagslv8l3Layn9dAFZQOCAaAQAA8AYAnQEqLgAnAD5tLJFFpCKhmqqsAEAGxLOAY/OWCcf0gA1FVWZcH/2yW+Eq2Ee7jabK6oe+Vy8Zzrgs62ysgAD+/vW8JYikViw5WPC+/pzIb+eO5ZfYcygvVNSXlRWklhf+puBSCe5ksk9v3Iemd2tjV1A6mf+u8UONems19Y+GXAWo3qNfmwyl9UJQrEcxDEBn8ef8/X7GAduxwlGHjzp+ZD9pP0HnXcbfQ49vbKXGnNxkyr7LRVvbBewEoZCn3KMvQjIroeZk5ecHFPBgjmmL/t6IomcxmyomzQVZw+zn1WVP/YygBWBw8idX2NWIC0AxzDy/9eR0aNPuucd9pYi3rRZXYk3hM0oCzpBXc4U3WfI8TzB98AAA"
+   }
+  },
+  {
+   "name": "Layer_04",
+   "_id": "lA2Uw470v5Jz5j7A",
+   "elevation": {
+    "top": 40,
+    "bottom": 30,
+    "topInclusive": false
+   },
+   "visibility": {
+    "levels": [
+     "sl6TrnGqBkhrMnU3",
+     "QzFJwA4xudXWtt8h",
+     "y20Z6ZDJ96EUztjD",
+     "jxiYCqfsqJjOQu7R"
+    ]
+   },
+   "background": {
+    "alphaThreshold": 0.75,
+    "src": "data:image/webp;base64,UklGRvwBAABXRUJQVlA4WAoAAAAQAAAALQAAJgAAQUxQSP8AAAABBqjWtqlWZh/c3V36aUQazWlU7gCqO5dgF3HcXTIuySW5u8Ps2Ya2byJiAvB3LCgujSiqOZJeLRJbSquIF6lNhySgYyWBlh4w+TkPmIOZtPj1diK1NehffQz54AXg2bp4PAQPz3m8AHxe5+Ma/I1sXa8SDQ0wPLyyd7PVh85ecbs2Gw16HOaDV+qB2e4JRGbXbl9hH6xjQ2zPKw70VTnZmemlhpmJYUzMGHh6ZnZOlf7gFZ1E8mjYvdxEqDpC1RFq0zIPTwhShGQhPpXTpHIeLyRLI8yZsQQ8U4QqDSzFy65J7kIxi6BI0e7+DPhukVqQnwPwfKhGxv8ApaX86QIAVlA4INYAAABwBgCdASouACcAPmUmj0WkIiEapABABkS0gAnJpshFaPcRNfPWPiyBZSOc7J2/df7dSRoP/E9e5s1+BgAA/v7MvnPXGeT6MzQtuZKaXBFoziRCEC7pFocA1lnSh7Wn3E9S6DoaXyDoWw8xx5GG5SiPfzVXuFvvMujbCrt1FhCZtsK7dZivkx5nUJQ22IquuxpOL6hCQC06FT2LLqsBHMNotPa+dLCe+37OOBBPkbCVA7xWAOcRGFBwd1UcFWaJgBg5iF/npGlKSi70W0dFCH1uj/UFgAAA"
+   }
+  },
+  {
+   "name": "Layer_05",
+   "_id": "3Tw6KkeHWItw0z3O",
+   "elevation": {
+    "top": 50,
+    "bottom": 40,
+    "topInclusive": false
+   },
+   "visibility": {
+    "levels": [
+     "sl6TrnGqBkhrMnU3",
+     "QzFJwA4xudXWtt8h",
+     "y20Z6ZDJ96EUztjD",
+     "jxiYCqfsqJjOQu7R",
+     "lA2Uw470v5Jz5j7A"
+    ]
+   },
+   "background": {
+    "alphaThreshold": 0.75,
+    "src": "data:image/webp;base64,UklGRtQBAABXRUJQVlA4WAoAAAAQAAAALQAAJgAAQUxQSMkAAAABgGJt27Lo/T4seqWxADpUqrssgEOkSnJdgEVnNLlLdJ+pPtPcBXvPN64pIiYAfo/Jm78M3vTDgVBFMSJ4CVUL4UUA9lMvRaAwXevvr49pMY732gQvVRS7Fp82Bkvoem5uZmZqZ7+EDq49LnYVFWzKBvODb0Cj6fLcNZiVbPJAf6NxHgmim7vPjcZz13wQjZw3Gv0BORuAq9E44QGajYdCoVCmACjvpNFwwUuJzB92U4RQQClBqDvsl5EXwRu/jLwN+cfx1i/51QUAVlA4IOQAAADwBgCdASouACcAPmUskEWkIyGarqwAQAZEs4AO0aIhjeAD2P75v9vcPIx5jp90xf29qMUWxtYzcXz0PGav+cUAAP7+zLe6kAe4gymfaTC831ZfoiKfV3gzDYr953O4OKZb4sHS57yInvfj2Eo9Iwspnu0Fm/9dwmx67cRcHlptSgoyieIdCXJkh6ln7BgOe3utBok7S3ghN5QcCsV2hZemHkCdEEe0z+9LWG3svms+esUoujQ2rw7wS9C0Svcwy6ovn28HLQ+tkPiPt0yhQvtQwJPhIgsTnMt3e8NvJ8ACcEp2AAA="
+   }
+  },
+  {
+   "name": "Layer_06",
+   "_id": "9xsz1PQpzsmGhqwG",
+   "elevation": {
+    "top": 60,
+    "bottom": 50,
+    "topInclusive": false
+   },
+   "visibility": {
+    "levels": [
+     "sl6TrnGqBkhrMnU3",
+     "QzFJwA4xudXWtt8h",
+     "y20Z6ZDJ96EUztjD",
+     "jxiYCqfsqJjOQu7R",
+     "lA2Uw470v5Jz5j7A",
+     "3Tw6KkeHWItw0z3O"
+    ]
+   },
+   "background": {
+    "alphaThreshold": 0.75,
+    "src": "data:image/webp;base64,UklGRmwBAABXRUJQVlA4WAoAAAAQAAAALQAAJgAAQUxQSJ8AAAABgFtt27Lm+3B3W4KSwwxSwRDM4T6FW+kswArs4FZK8kS+P+//xZMqIiaA/R5z6TQm9cMxo5+rxf1GpkJ0ZFZILcbt4XiRVDCPoipElo9th6gHrK5AT+RoPy4jJJYAziFRA3h4BBqi0AVIMHIMWAff8FohuAFitDhw8IjC2WKlUsyGRZ4jECdxT6ae1omounQ94+EkJpnG5fB/HLIpv7oAVlA4IKYAAACwBQCdASouACcAPmUoj0WkIqEapABABkSzgGlWxf+TRI0VYptDvVCxYa26CeMGQcHp4o4YpgAA/v7Mst8bmv2dS7/8ANZH8S8QoNRsGoFnbfJnLvjKG8+mL6x+Q6V1gvsUIFdAKIqpL0HF/+egKJih7KxCdV0mUK+HL2pBOloZxrzZbiVQwxlkjkezkIRVFlzyjbH4RBpBXjEx03aprbPl8TS2UAAA"
+   }
+  },
+  {
+   "name": "Layer_07",
+   "_id": "MjU68AGBfu8oKLA6",
+   "elevation": {
+    "top": 70,
+    "bottom": 60,
+    "topInclusive": false
+   },
+   "visibility": {
+    "levels": [
+     "sl6TrnGqBkhrMnU3",
+     "QzFJwA4xudXWtt8h",
+     "y20Z6ZDJ96EUztjD",
+     "jxiYCqfsqJjOQu7R",
+     "lA2Uw470v5Jz5j7A",
+     "3Tw6KkeHWItw0z3O",
+     "9xsz1PQpzsmGhqwG"
+    ]
+   },
+   "background": {
+    "alphaThreshold": 0.75,
+    "src": "data:image/webp;base64,UklGRsAAAABXRUJQVlA4WAoAAAAQAAAALQAAJgAAQUxQSFMAAAABcBMAANLgUsFqQApIAkU0grt1ooF+frptV0RMAPAdg7uvA3a9L6EwCFKPxaP4S8+wVRkdxVw6mmpn6yjuMtB0v7hH4RQJRWWFP8qW/0p7r/l0AQBWUDggRgAAANADAJ0BKi4AJwA+bS6TRaQioZcUzEAGxLSAADJVFI9jObuYs41cwAD++50K/gq080vnFAICMZoIi1CJPDLQH/aTIAAAAAA="
+   }
+  }
+ ],
+ "lights": [
+  {
+   "levels": [
+    "QzFJwA4xudXWtt8h"
+   ],
+   "x": 6498,
+   "y": 5391,
+   "elevation": 0.0,
+   "config": {
+    "dim": 25.0,
+    "bright": 12.5,
+    "color": "#FF9800",
+    "alpha": 0.0
+   }
+  },
+  {
+   "levels": [
+    "QzFJwA4xudXWtt8h"
+   ],
+   "x": 6498,
+   "y": 4930,
+   "elevation": 0.0,
+   "config": {
+    "dim": 25.0,
+    "bright": 12.5,
+    "color": "#FF9800",
+    "alpha": 0.0
+   }
+  },
+  {
+   "levels": [
+    "y20Z6ZDJ96EUztjD"
+   ],
+   "x": 8196,
+   "y": 5927,
+   "elevation": 10.0,
+   "config": {
+    "dim": 25.0,
+    "bright": 12.5,
+    "color": "#FF9800",
+    "alpha": 0.0
+   }
+  },
+  {
+   "levels": [
+    "y20Z6ZDJ96EUztjD"
+   ],
+   "x": 10058,
+   "y": 5925,
+   "elevation": 10.0,
+   "config": {
+    "dim": 25.0,
+    "bright": 12.5,
+    "color": "#FF9800",
+    "alpha": 0.0
+   }
+  },
+  {
+   "levels": [
+    "jxiYCqfsqJjOQu7R"
+   ],
+   "x": 6292,
+   "y": 6280,
+   "elevation": 20.0,
+   "config": {
+    "dim": 25.0,
+    "bright": 12.5,
+    "color": "#FF9A00",
+    "alpha": 0.0
+   }
+  },
+  {
+   "levels": [
+    "jxiYCqfsqJjOQu7R"
+   ],
+   "x": 7501,
+   "y": 6288,
+   "elevation": 20.0,
+   "config": {
+    "dim": 25.0,
+    "bright": 12.5,
+    "color": "#FF9A00",
+    "alpha": 0.0
+   }
+  },
+  {
+   "levels": [
+    "lA2Uw470v5Jz5j7A"
+   ],
+   "x": 3244,
+   "y": 4649,
+   "elevation": 30.0,
+   "config": {
+    "dim": 25.0,
+    "bright": 12.5,
+    "color": "#FF9800",
+    "alpha": 0.0
+   }
+  },
+  {
+   "levels": [
+    "lA2Uw470v5Jz5j7A"
+   ],
+   "x": 2879,
+   "y": 4650,
+   "elevation": 30.0,
+   "config": {
+    "dim": 25.0,
+    "bright": 12.5,
+    "color": "#FF9800",
+    "alpha": 0.0
+   }
+  },
+  {
+   "levels": [
+    "3Tw6KkeHWItw0z3O"
+   ],
+   "x": 3244,
+   "y": 4649,
+   "elevation": 40.0,
+   "config": {
+    "dim": 25.0,
+    "bright": 12.5,
+    "color": "#FF9800",
+    "alpha": 0.0
+   }
+  },
+  {
+   "levels": [
+    "3Tw6KkeHWItw0z3O"
+   ],
+   "x": 2879,
+   "y": 4650,
+   "elevation": 40.0,
+   "config": {
+    "dim": 25.0,
+    "bright": 12.5,
+    "color": "#FF9800",
+    "alpha": 0.0
+   }
+  },
+  {
+   "levels": [
+    "9xsz1PQpzsmGhqwG"
+   ],
+   "x": 7698,
+   "y": 4341,
+   "elevation": 50.0,
+   "config": {
+    "dim": 25.0,
+    "bright": 12.5,
+    "color": "#FF9800",
+    "alpha": 0.0
+   }
+  },
+  {
+   "levels": [
+    "9xsz1PQpzsmGhqwG"
+   ],
+   "x": 7485,
+   "y": 3671,
+   "elevation": 50.0,
+   "config": {
+    "dim": 25.0,
+    "bright": 12.5,
+    "color": "#FF9800",
+    "alpha": 0.0
+   }
+  }
+ ],
+ "walls": [
+  {
+   "levels": [
+    "sl6TrnGqBkhrMnU3"
+   ],
+   "c": [
+    5800,
+    3492,
+    5640,
+    3330
+   ],
+   "move": 20,
+   "light": 20,
+   "sound": 20,
+   "sight": 20,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "sl6TrnGqBkhrMnU3"
+   ],
+   "c": [
+    5640,
+    3353,
+    5800,
+    3192
+   ],
+   "move": 20,
+   "light": 20,
+   "sound": 20,
+   "sight": 20,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "sl6TrnGqBkhrMnU3"
+   ],
+   "c": [
+    5778,
+    3192,
+    5940,
+    3353
+   ],
+   "move": 20,
+   "light": 20,
+   "sound": 20,
+   "sight": 20,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "QzFJwA4xudXWtt8h"
+   ],
+   "c": [
+    5824,
+    3239,
+    5748,
+    3316
+   ],
+   "move": 20,
+   "light": 20,
+   "sound": 20,
+   "sight": 20,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "QzFJwA4xudXWtt8h"
+   ],
+   "c": [
+    5748,
+    3316,
+    5672,
+    3392
+   ],
+   "move": 20,
+   "light": 20,
+   "sound": 20,
+   "sight": 20,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "QzFJwA4xudXWtt8h"
+   ],
+   "c": [
+    5979,
+    3392,
+    5902,
+    3316
+   ],
+   "move": 20,
+   "light": 20,
+   "sound": 20,
+   "sight": 20,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "QzFJwA4xudXWtt8h"
+   ],
+   "c": [
+    6592,
+    6156,
+    7208,
+    6156
+   ],
+   "move": 20,
+   "light": 20,
+   "sound": 20,
+   "sight": 20,
+   "door": 1,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "QzFJwA4xudXWtt8h"
+   ],
+   "c": [
+    6592,
+    5849,
+    7208,
+    5849
+   ],
+   "move": 20,
+   "light": 20,
+   "sound": 20,
+   "sight": 20,
+   "door": 1,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "QzFJwA4xudXWtt8h"
+   ],
+   "c": [
+    3214,
+    3700,
+    3214,
+    3545
+   ],
+   "move": 20,
+   "light": 20,
+   "sound": 20,
+   "sight": 20,
+   "door": 1,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "QzFJwA4xudXWtt8h"
+   ],
+   "c": [
+    9970,
+    4774,
+    9970,
+    4468
+   ],
+   "move": 20,
+   "light": 0,
+   "sound": 0,
+   "sight": 0,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "QzFJwA4xudXWtt8h"
+   ],
+   "c": [
+    3214,
+    5542,
+    3368,
+    5542
+   ],
+   "move": 20,
+   "light": 0,
+   "sound": 0,
+   "sight": 0,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "QzFJwA4xudXWtt8h"
+   ],
+   "c": [
+    2754,
+    5542,
+    2907,
+    5542
+   ],
+   "move": 20,
+   "light": 0,
+   "sound": 0,
+   "sight": 0,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "QzFJwA4xudXWtt8h"
+   ],
+   "c": [
+    6604,
+    7457,
+    6603,
+    7457
+   ],
+   "move": 10,
+   "light": 10,
+   "sound": 10,
+   "sight": 10,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "QzFJwA4xudXWtt8h"
+   ],
+   "c": [
+    6603,
+    7458,
+    6603,
+    7457
+   ],
+   "move": 10,
+   "light": 10,
+   "sound": 10,
+   "sight": 10,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "QzFJwA4xudXWtt8h"
+   ],
+   "c": [
+    6603,
+    7458,
+    6603,
+    7457
+   ],
+   "move": 10,
+   "light": 10,
+   "sound": 10,
+   "sight": 10,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "y20Z6ZDJ96EUztjD"
+   ],
+   "c": [
+    5979,
+    3392,
+    5902,
+    3316
+   ],
+   "move": 20,
+   "light": 20,
+   "sound": 20,
+   "sight": 20,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "y20Z6ZDJ96EUztjD"
+   ],
+   "c": [
+    5902,
+    3316,
+    5824,
+    3239
+   ],
+   "move": 20,
+   "light": 20,
+   "sound": 20,
+   "sight": 20,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "y20Z6ZDJ96EUztjD"
+   ],
+   "c": [
+    5824,
+    3239,
+    5748,
+    3316
+   ],
+   "move": 20,
+   "light": 20,
+   "sound": 20,
+   "sight": 20,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "y20Z6ZDJ96EUztjD"
+   ],
+   "c": [
+    7514,
+    3392,
+    7668,
+    3392
+   ],
+   "move": 20,
+   "light": 20,
+   "sound": 20,
+   "sight": 20,
+   "door": 1,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "y20Z6ZDJ96EUztjD"
+   ],
+   "c": [
+    6132,
+    3392,
+    6286,
+    3392
+   ],
+   "move": 20,
+   "light": 20,
+   "sound": 20,
+   "sight": 20,
+   "door": 1,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "y20Z6ZDJ96EUztjD"
+   ],
+   "c": [
+    3830,
+    4313,
+    3982,
+    4313
+   ],
+   "move": 20,
+   "light": 0,
+   "sound": 0,
+   "sight": 0,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "y20Z6ZDJ96EUztjD"
+   ],
+   "c": [
+    4136,
+    4313,
+    4290,
+    4313
+   ],
+   "move": 20,
+   "light": 0,
+   "sound": 0,
+   "sight": 0,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "y20Z6ZDJ96EUztjD"
+   ],
+   "c": [
+    4443,
+    4313,
+    4596,
+    4313
+   ],
+   "move": 20,
+   "light": 0,
+   "sound": 0,
+   "sight": 0,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "y20Z6ZDJ96EUztjD"
+   ],
+   "c": [
+    10586,
+    3700,
+    10893,
+    3700
+   ],
+   "move": 20,
+   "light": 20,
+   "sound": 20,
+   "sight": 20,
+   "door": 1,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "jxiYCqfsqJjOQu7R"
+   ],
+   "c": [
+    7360,
+    3392,
+    7514,
+    3392
+   ],
+   "move": 20,
+   "light": 20,
+   "sound": 20,
+   "sight": 20,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "jxiYCqfsqJjOQu7R"
+   ],
+   "c": [
+    7360,
+    4620,
+    7360,
+    3392
+   ],
+   "move": 20,
+   "light": 20,
+   "sound": 20,
+   "sight": 20,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "jxiYCqfsqJjOQu7R"
+   ],
+   "c": [
+    7360,
+    4620,
+    7514,
+    4620
+   ],
+   "move": 20,
+   "light": 20,
+   "sound": 20,
+   "sight": 20,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "jxiYCqfsqJjOQu7R"
+   ],
+   "c": [
+    7514,
+    4620,
+    7668,
+    4620
+   ],
+   "move": 20,
+   "light": 20,
+   "sound": 20,
+   "sight": 20,
+   "door": 1,
+   "ds": 1
+  },
+  {
+   "levels": [
+    "jxiYCqfsqJjOQu7R"
+   ],
+   "c": [
+    7514,
+    3392,
+    7668,
+    3392
+   ],
+   "move": 20,
+   "light": 0,
+   "sound": 0,
+   "sight": 0,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "jxiYCqfsqJjOQu7R"
+   ],
+   "c": [
+    6132,
+    4620,
+    6286,
+    4620
+   ],
+   "move": 20,
+   "light": 20,
+   "sound": 20,
+   "sight": 20,
+   "door": 1,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "jxiYCqfsqJjOQu7R"
+   ],
+   "c": [
+    6442,
+    5696,
+    6442,
+    4628
+   ],
+   "move": 20,
+   "light": 0,
+   "sound": 0,
+   "sight": 0,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "jxiYCqfsqJjOQu7R"
+   ],
+   "c": [
+    7358,
+    5696,
+    7358,
+    4628
+   ],
+   "move": 20,
+   "light": 0,
+   "sound": 0,
+   "sight": 0,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "jxiYCqfsqJjOQu7R"
+   ],
+   "c": [
+    5979,
+    6002,
+    5979,
+    5849
+   ],
+   "move": 20,
+   "light": 20,
+   "sound": 20,
+   "sight": 20,
+   "door": 1,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "jxiYCqfsqJjOQu7R"
+   ],
+   "c": [
+    6132,
+    5696,
+    6286,
+    5696
+   ],
+   "move": 20,
+   "light": 20,
+   "sound": 20,
+   "sight": 20,
+   "door": 1,
+   "ds": 1
+  },
+  {
+   "levels": [
+    "jxiYCqfsqJjOQu7R"
+   ],
+   "c": [
+    7514,
+    5696,
+    7668,
+    5696
+   ],
+   "move": 20,
+   "light": 20,
+   "sound": 20,
+   "sight": 20,
+   "door": 1,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "jxiYCqfsqJjOQu7R"
+   ],
+   "c": [
+    6284,
+    6336,
+    6280,
+    6336
+   ],
+   "move": 10,
+   "light": 10,
+   "sound": 10,
+   "sight": 10,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "jxiYCqfsqJjOQu7R"
+   ],
+   "c": [
+    6282,
+    6336,
+    6279,
+    6335
+   ],
+   "move": 10,
+   "light": 10,
+   "sound": 10,
+   "sight": 10,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "jxiYCqfsqJjOQu7R"
+   ],
+   "c": [
+    6280,
+    6336,
+    6280,
+    6334
+   ],
+   "move": 10,
+   "light": 10,
+   "sound": 10,
+   "sight": 10,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "lA2Uw470v5Jz5j7A"
+   ],
+   "c": [
+    5985,
+    6154,
+    6062,
+    6230
+   ],
+   "move": 20,
+   "light": 0,
+   "sound": 0,
+   "sight": 0,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "lA2Uw470v5Jz5j7A"
+   ],
+   "c": [
+    6062,
+    6230,
+    6136,
+    6306
+   ],
+   "move": 20,
+   "light": 0,
+   "sound": 0,
+   "sight": 0,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "lA2Uw470v5Jz5j7A"
+   ],
+   "c": [
+    6442,
+    6306,
+    6136,
+    6306
+   ],
+   "move": 20,
+   "light": 0,
+   "sound": 0,
+   "sight": 0,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "lA2Uw470v5Jz5j7A"
+   ],
+   "c": [
+    2601,
+    4774,
+    2678,
+    4852
+   ],
+   "move": 20,
+   "light": 20,
+   "sound": 20,
+   "sight": 20,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "lA2Uw470v5Jz5j7A"
+   ],
+   "c": [
+    2678,
+    4852,
+    2754,
+    4928
+   ],
+   "move": 20,
+   "light": 20,
+   "sound": 20,
+   "sight": 20,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "lA2Uw470v5Jz5j7A"
+   ],
+   "c": [
+    2754,
+    4928,
+    2907,
+    4928
+   ],
+   "move": 20,
+   "light": 20,
+   "sound": 20,
+   "sight": 20,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "lA2Uw470v5Jz5j7A"
+   ],
+   "c": [
+    2907,
+    3700,
+    3214,
+    3700
+   ],
+   "move": 20,
+   "light": 20,
+   "sound": 20,
+   "sight": 20,
+   "door": 1,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "lA2Uw470v5Jz5j7A"
+   ],
+   "c": [
+    10586,
+    3700,
+    10893,
+    3700
+   ],
+   "move": 20,
+   "light": 20,
+   "sound": 20,
+   "sight": 20,
+   "door": 1,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "3Tw6KkeHWItw0z3O"
+   ],
+   "c": [
+    5832,
+    4324,
+    3543,
+    4324
+   ],
+   "move": 20,
+   "light": 0,
+   "sound": 0,
+   "sight": 0,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "3Tw6KkeHWItw0z3O"
+   ],
+   "c": [
+    3543,
+    3713,
+    5832,
+    3713
+   ],
+   "move": 20,
+   "light": 0,
+   "sound": 0,
+   "sight": 0,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "3Tw6KkeHWItw0z3O"
+   ],
+   "c": [
+    2018,
+    3713,
+    2628,
+    3713
+   ],
+   "move": 20,
+   "light": 0,
+   "sound": 0,
+   "sight": 0,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "3Tw6KkeHWItw0z3O"
+   ],
+   "c": [
+    5824,
+    4160,
+    5824,
+    4468
+   ],
+   "move": 20,
+   "light": 20,
+   "sound": 20,
+   "sight": 20,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "3Tw6KkeHWItw0z3O"
+   ],
+   "c": [
+    5824,
+    4468,
+    5902,
+    4544
+   ],
+   "move": 20,
+   "light": 20,
+   "sound": 20,
+   "sight": 20,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "3Tw6KkeHWItw0z3O"
+   ],
+   "c": [
+    5902,
+    4544,
+    5979,
+    4620
+   ],
+   "move": 20,
+   "light": 20,
+   "sound": 20,
+   "sight": 20,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "3Tw6KkeHWItw0z3O"
+   ],
+   "c": [
+    7976,
+    4007,
+    7976,
+    3852
+   ],
+   "move": 20,
+   "light": 20,
+   "sound": 20,
+   "sight": 20,
+   "door": 1,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "3Tw6KkeHWItw0z3O"
+   ],
+   "c": [
+    5824,
+    4160,
+    5824,
+    4007
+   ],
+   "move": 20,
+   "light": 20,
+   "sound": 20,
+   "sight": 20,
+   "door": 1,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "3Tw6KkeHWItw0z3O"
+   ],
+   "c": [
+    11199,
+    4007,
+    11199,
+    3852
+   ],
+   "move": 20,
+   "light": 20,
+   "sound": 20,
+   "sight": 20,
+   "door": 1,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "3Tw6KkeHWItw0z3O"
+   ],
+   "c": [
+    7448,
+    4122,
+    7448,
+    4132
+   ],
+   "move": 10,
+   "light": 10,
+   "sound": 10,
+   "sight": 10,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "3Tw6KkeHWItw0z3O"
+   ],
+   "c": [
+    7448,
+    4132,
+    7438,
+    4132
+   ],
+   "move": 10,
+   "light": 10,
+   "sound": 10,
+   "sight": 10,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "3Tw6KkeHWItw0z3O"
+   ],
+   "c": [
+    7438,
+    4132,
+    7438,
+    4122
+   ],
+   "move": 10,
+   "light": 10,
+   "sound": 10,
+   "sight": 10,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "9xsz1PQpzsmGhqwG"
+   ],
+   "c": [
+    5824,
+    4468,
+    5902,
+    4544
+   ],
+   "move": 20,
+   "light": 20,
+   "sound": 20,
+   "sight": 20,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "9xsz1PQpzsmGhqwG"
+   ],
+   "c": [
+    5902,
+    4544,
+    5979,
+    4620
+   ],
+   "move": 20,
+   "light": 20,
+   "sound": 20,
+   "sight": 20,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "9xsz1PQpzsmGhqwG"
+   ],
+   "c": [
+    5979,
+    4620,
+    6132,
+    4620
+   ],
+   "move": 20,
+   "light": 20,
+   "sound": 20,
+   "sight": 20,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "9xsz1PQpzsmGhqwG"
+   ],
+   "c": [
+    6132,
+    4620,
+    6286,
+    4620
+   ],
+   "move": 20,
+   "light": 0,
+   "sound": 0,
+   "sight": 0,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "9xsz1PQpzsmGhqwG"
+   ],
+   "c": [
+    6592,
+    3852,
+    6592,
+    4160
+   ],
+   "move": 20,
+   "light": 20,
+   "sound": 20,
+   "sight": 20,
+   "door": 1,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "9xsz1PQpzsmGhqwG"
+   ],
+   "c": [
+    5824,
+    3852,
+    5824,
+    3700
+   ],
+   "move": 20,
+   "light": 0,
+   "sound": 0,
+   "sight": 0,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "9xsz1PQpzsmGhqwG"
+   ],
+   "c": [
+    5824,
+    4313,
+    5824,
+    4160
+   ],
+   "move": 20,
+   "light": 0,
+   "sound": 0,
+   "sight": 0,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "9xsz1PQpzsmGhqwG"
+   ],
+   "c": [
+    7208,
+    3852,
+    7208,
+    4160
+   ],
+   "move": 20,
+   "light": 20,
+   "sound": 20,
+   "sight": 20,
+   "door": 1,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "MjU68AGBfu8oKLA6"
+   ],
+   "c": [
+    5835,
+    4480,
+    5912,
+    4556
+   ],
+   "move": 20,
+   "light": 0,
+   "sound": 0,
+   "sight": 0,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "MjU68AGBfu8oKLA6"
+   ],
+   "c": [
+    5912,
+    4556,
+    5986,
+    4631
+   ],
+   "move": 20,
+   "light": 0,
+   "sound": 0,
+   "sight": 0,
+   "door": 0,
+   "ds": 0
+  },
+  {
+   "levels": [
+    "MjU68AGBfu8oKLA6"
+   ],
+   "c": [
+    6444,
+    4631,
+    5986,
+    4631
+   ],
+   "move": 20,
+   "light": 0,
+   "sound": 0,
+   "sight": 0,
+   "door": 0,
+   "ds": 0
+  }
+ ],
+ "regions": [
+  {
+   "_id": "C4zI1IJoDGGc8Ykp",
+   "name": "Stair Layer_01 ↔ Layer_02",
+   "color": "#b0cc28",
+   "shapes": [
+    {
+     "type": "rectangle",
+     "x": 6009.885,
+     "y": 4796.951,
+     "width": 128.789063,
+     "height": 418.1338,
+     "rotation": 0,
+     "hole": false
+    }
+   ],
+   "elevation": {
+    "top": 20,
+    "bottom": 0,
+    "topInclusive": false
+   },
+   "levels": [
+    "QzFJwA4xudXWtt8h",
+    "y20Z6ZDJ96EUztjD"
+   ],
+   "behaviors": [
+    {
+     "_id": "VmkRf6Q8qrTGQmeo",
+     "name": "Use Stairs",
+     "type": "changeLevel",
+     "system": {
+      "movementActions": [
+       "walk"
+      ]
+     },
+     "disabled": false
+    }
+   ]
+  },
+  {
+   "_id": "rqDm1nPDZp314nDH",
+   "name": "Stair Layer_01 ↔ Layer_02",
+   "color": "#b0cc28",
+   "shapes": [
+    {
+     "type": "rectangle",
+     "x": 4983.914,
+     "y": 5708.879,
+     "width": 418.1338,
+     "height": 128.789063,
+     "rotation": 0,
+     "hole": false
+    }
+   ],
+   "elevation": {
+    "top": 20,
+    "bottom": 0,
+    "topInclusive": false
+   },
+   "levels": [
+    "QzFJwA4xudXWtt8h",
+    "y20Z6ZDJ96EUztjD"
+   ],
+   "behaviors": [
+    {
+     "_id": "KSSilsaGo0cJzDYa",
+     "name": "Use Stairs",
+     "type": "changeLevel",
+     "system": {
+      "movementActions": [
+       "walk"
+      ]
+     },
+     "disabled": false
+    }
+   ]
+  },
+  {
+   "_id": "lbuRU8yrXg10DYEC",
+   "name": "Stair Layer_01 ↔ Layer_02",
+   "color": "#b0cc28",
+   "shapes": [
+    {
+     "type": "rectangle",
+     "x": 7659.88428,
+     "y": 4796.951,
+     "width": 128.789551,
+     "height": 418.1338,
+     "rotation": 0,
+     "hole": false
+    }
+   ],
+   "elevation": {
+    "top": 20,
+    "bottom": 0,
+    "topInclusive": false
+   },
+   "levels": [
+    "QzFJwA4xudXWtt8h",
+    "y20Z6ZDJ96EUztjD"
+   ],
+   "behaviors": [
+    {
+     "_id": "oL68T6D9P78ALFOW",
+     "name": "Use Stairs",
+     "type": "changeLevel",
+     "system": {
+      "movementActions": [
+       "walk"
+      ]
+     },
+     "disabled": false
+    }
+   ]
+  },
+  {
+   "_id": "RcPc3vwLelKF0kCP",
+   "name": "Stair Layer_01 ↔ Layer_02",
+   "color": "#b0cc28",
+   "shapes": [
+    {
+     "type": "rectangle",
+     "x": 9333.914,
+     "y": 5708.879,
+     "width": 418.134766,
+     "height": 128.789551,
+     "rotation": 0,
+     "hole": false
+    }
+   ],
+   "elevation": {
+    "top": 20,
+    "bottom": 0,
+    "topInclusive": false
+   },
+   "levels": [
+    "QzFJwA4xudXWtt8h",
+    "y20Z6ZDJ96EUztjD"
+   ],
+   "behaviors": [
+    {
+     "_id": "wZfnHZHpYvCX9ygR",
+     "name": "Use Stairs",
+     "type": "changeLevel",
+     "system": {
+      "movementActions": [
+       "walk"
+      ]
+     },
+     "disabled": false
+    }
+   ]
+  },
+  {
+   "_id": "RejkImJ2Yuesv8Ip",
+   "name": "Stair Layer_01 ↔ Layer_02",
+   "color": "#b0cc28",
+   "shapes": [
+    {
+     "type": "rectangle",
+     "x": 8397.957,
+     "y": 5710.32471,
+     "width": 418.1338,
+     "height": 128.789551,
+     "rotation": 0,
+     "hole": false
+    }
+   ],
+   "elevation": {
+    "top": 20,
+    "bottom": 0,
+    "topInclusive": false
+   },
+   "levels": [
+    "QzFJwA4xudXWtt8h",
+    "y20Z6ZDJ96EUztjD"
+   ],
+   "behaviors": [
+    {
+     "_id": "4tNvklP1VkDHtZLp",
+     "name": "Use Stairs",
+     "type": "changeLevel",
+     "system": {
+      "movementActions": [
+       "walk"
+      ]
+     },
+     "disabled": false
+    }
+   ]
+  },
+  {
+   "_id": "E3xVAcGJQnOW5Y3Z",
+   "name": "Stair Layer_01 ↔ Layer_02",
+   "color": "#b0cc28",
+   "shapes": [
+    {
+     "type": "rectangle",
+     "x": 7511.331,
+     "y": 3782.9082,
+     "width": 128.789551,
+     "height": 418.1338,
+     "rotation": 0,
+     "hole": false
+    }
+   ],
+   "elevation": {
+    "top": 20,
+    "bottom": 0,
+    "topInclusive": false
+   },
+   "levels": [
+    "QzFJwA4xudXWtt8h",
+    "y20Z6ZDJ96EUztjD"
+   ],
+   "behaviors": [
+    {
+     "_id": "mWcQkurpPrOiiBJ9",
+     "name": "Use Stairs",
+     "type": "changeLevel",
+     "system": {
+      "movementActions": [
+       "walk"
+      ]
+     },
+     "disabled": false
+    }
+   ]
+  },
+  {
+   "_id": "iyn2KwocmEe7W257",
+   "name": "Stair Layer_01 ↔ Layer_02",
+   "color": "#b0cc28",
+   "shapes": [
+    {
+     "type": "rectangle",
+     "x": 6161.331,
+     "y": 3782.90869,
+     "width": 128.789551,
+     "height": 418.134277,
+     "rotation": 0,
+     "hole": false
+    }
+   ],
+   "elevation": {
+    "top": 20,
+    "bottom": 0,
+    "topInclusive": false
+   },
+   "levels": [
+    "QzFJwA4xudXWtt8h",
+    "y20Z6ZDJ96EUztjD"
+   ],
+   "behaviors": [
+    {
+     "_id": "rneX75FULHGTNilP",
+     "name": "Use Stairs",
+     "type": "changeLevel",
+     "system": {
+      "movementActions": [
+       "walk"
+      ]
+     },
+     "disabled": false
+    }
+   ]
+  },
+  {
+   "_id": "dPyHvAP0r9ogPuTW",
+   "name": "Stair Layer_01 ↔ Layer_02",
+   "color": "#b0cc28",
+   "shapes": [
+    {
+     "type": "rectangle",
+     "x": 4047.95679,
+     "y": 5710.325,
+     "width": 418.134033,
+     "height": 128.789063,
+     "rotation": 0,
+     "hole": false
+    }
+   ],
+   "elevation": {
+    "top": 20,
+    "bottom": 0,
+    "topInclusive": false
+   },
+   "levels": [
+    "QzFJwA4xudXWtt8h",
+    "y20Z6ZDJ96EUztjD"
+   ],
+   "behaviors": [
+    {
+     "_id": "vR04gwBnsSqCpVPD",
+     "name": "Use Stairs",
+     "type": "changeLevel",
+     "system": {
+      "movementActions": [
+       "walk"
+      ]
+     },
+     "disabled": false
+    }
+   ]
+  },
+  {
+   "_id": "cPdHEyMqYop7QjFb",
+   "name": "Stair Layer_01 ↔ Layer_02",
+   "color": "#b0cc28",
+   "shapes": [
+    {
+     "type": "rectangle",
+     "x": 10512.334,
+     "y": 3309.61914,
+     "width": 275.3379,
+     "height": 278.756348,
+     "rotation": 0,
+     "hole": false
+    },
+    {
+     "type": "rectangle",
+     "x": 10512.334,
+     "y": 3309.61914,
+     "width": 275.3379,
+     "height": 278.755371,
+     "rotation": 0,
+     "hole": false
+    },
+    {
+     "type": "rectangle",
+     "x": 10512.334,
+     "y": 3309.61816,
+     "width": 275.3379,
+     "height": 278.755859,
+     "rotation": 0,
+     "hole": false
+    },
+    {
+     "type": "rectangle",
+     "x": 10512.333,
+     "y": 3309.61914,
+     "width": 275.3379,
+     "height": 278.756836,
+     "rotation": 0,
+     "hole": false
+    },
+    {
+     "type": "rectangle",
+     "x": 10512.334,
+     "y": 3309.61914,
+     "width": 275.3379,
+     "height": 278.756348,
+     "rotation": 0,
+     "hole": false
+    }
+   ],
+   "elevation": {
+    "top": 60,
+    "bottom": 0,
+    "topInclusive": false
+   },
+   "levels": [
+    "QzFJwA4xudXWtt8h",
+    "y20Z6ZDJ96EUztjD",
+    "jxiYCqfsqJjOQu7R",
+    "lA2Uw470v5Jz5j7A",
+    "3Tw6KkeHWItw0z3O",
+    "9xsz1PQpzsmGhqwG"
+   ],
+   "behaviors": [
+    {
+     "_id": "yuh5rqsrNLYcTMKV",
+     "name": "Use Stairs",
+     "type": "changeLevel",
+     "system": {
+      "movementActions": [
+       "walk"
+      ]
+     },
+     "disabled": false
+    }
+   ]
+  },
+  {
+   "_id": "tkD9QLS7FKg2GDWJ",
+   "name": "Stair Layer_01 ↔ Layer_02",
+   "color": "#b0cc28",
+   "shapes": [
+    {
+     "type": "rectangle",
+     "x": 3012.3335,
+     "y": 3309.61914,
+     "width": 275.338135,
+     "height": 278.756348,
+     "rotation": 0,
+     "hole": false
+    },
+    {
+     "type": "rectangle",
+     "x": 3012.333,
+     "y": 3309.61719,
+     "width": 275.338135,
+     "height": 278.756836,
+     "rotation": 0,
+     "hole": false
+    },
+    {
+     "type": "rectangle",
+     "x": 3012.33325,
+     "y": 3309.61816,
+     "width": 275.338379,
+     "height": 278.755859,
+     "rotation": 0,
+     "hole": false
+    },
+    {
+     "type": "rectangle",
+     "x": 3012.33276,
+     "y": 3309.61914,
+     "width": 275.338379,
+     "height": 278.755859,
+     "rotation": 0,
+     "hole": false
+    },
+    {
+     "type": "rectangle",
+     "x": 3012.33325,
+     "y": 3309.61914,
+     "width": 275.338379,
+     "height": 278.756348,
+     "rotation": 0,
+     "hole": false
+    }
+   ],
+   "elevation": {
+    "top": 60,
+    "bottom": 0,
+    "topInclusive": false
+   },
+   "levels": [
+    "QzFJwA4xudXWtt8h",
+    "y20Z6ZDJ96EUztjD",
+    "jxiYCqfsqJjOQu7R",
+    "lA2Uw470v5Jz5j7A",
+    "3Tw6KkeHWItw0z3O",
+    "9xsz1PQpzsmGhqwG"
+   ],
+   "behaviors": [
+    {
+     "_id": "NPN5yUVwgv43atWM",
+     "name": "Use Stairs",
+     "type": "changeLevel",
+     "system": {
+      "movementActions": [
+       "walk"
+      ]
+     },
+     "disabled": false
+    }
+   ]
+  },
+  {
+   "_id": "dUOqfFKnbjzhK0kJ",
+   "name": "Stair Layer_01 ↔ Layer_02",
+   "color": "#b0cc28",
+   "shapes": [
+    {
+     "type": "rectangle",
+     "x": 7511.33057,
+     "y": 2882.9082,
+     "width": 128.789551,
+     "height": 418.1338,
+     "rotation": 0,
+     "hole": false
+    }
+   ],
+   "elevation": {
+    "top": 20,
+    "bottom": 0,
+    "topInclusive": false
+   },
+   "levels": [
+    "QzFJwA4xudXWtt8h",
+    "y20Z6ZDJ96EUztjD"
+   ],
+   "behaviors": [
+    {
+     "_id": "yPOE8PgZORdfRZhV",
+     "name": "Use Stairs",
+     "type": "changeLevel",
+     "system": {
+      "movementActions": [
+       "walk"
+      ]
+     },
+     "disabled": false
+    }
+   ]
+  },
+  {
+   "_id": "xUYwzqnIEkeOfylq",
+   "name": "Stair Layer_01 ↔ Layer_02",
+   "color": "#b0cc28",
+   "shapes": [
+    {
+     "type": "rectangle",
+     "x": 6161.331,
+     "y": 2882.9082,
+     "width": 128.789551,
+     "height": 418.134766,
+     "rotation": 0,
+     "hole": false
+    }
+   ],
+   "elevation": {
+    "top": 20,
+    "bottom": 0,
+    "topInclusive": false
+   },
+   "levels": [
+    "QzFJwA4xudXWtt8h",
+    "y20Z6ZDJ96EUztjD"
+   ],
+   "behaviors": [
+    {
+     "_id": "LuEKfRNOxzbOmpWC",
+     "name": "Use Stairs",
+     "type": "changeLevel",
+     "system": {
+      "movementActions": [
+       "walk"
+      ]
+     },
+     "disabled": false
+    }
+   ]
+  },
+  {
+   "_id": "Cdu0byTHlF9YvR4a",
+   "name": "Stair Layer_01 ↔ Layer_02",
+   "color": "#b0cc28",
+   "shapes": [
+    {
+     "type": "rectangle",
+     "x": 8497.147,
+     "y": 3461.26367,
+     "width": 193.038086,
+     "height": 125.24707,
+     "rotation": 0,
+     "hole": false
+    }
+   ],
+   "elevation": {
+    "top": 20,
+    "bottom": 0,
+    "topInclusive": false
+   },
+   "levels": [
+    "QzFJwA4xudXWtt8h",
+    "y20Z6ZDJ96EUztjD"
+   ],
+   "behaviors": [
+    {
+     "_id": "pwTgUW0fGK9APZgZ",
+     "name": "Use Stairs",
+     "type": "changeLevel",
+     "system": {
+      "movementActions": [
+       "walk"
+      ]
+     },
+     "disabled": false
+    }
+   ]
+  },
+  {
+   "_id": "ObMBDvOWb7jaSzdf",
+   "name": "Stair Layer_02 ↔ Layer_03",
+   "color": "#b0cc28",
+   "shapes": [
+    {
+     "type": "rectangle",
+     "x": 6161.33057,
+     "y": 4832.908,
+     "width": 128.789551,
+     "height": 418.1338,
+     "rotation": 0,
+     "hole": false
+    }
+   ],
+   "elevation": {
+    "top": 30,
+    "bottom": 10,
+    "topInclusive": false
+   },
+   "levels": [
+    "y20Z6ZDJ96EUztjD",
+    "jxiYCqfsqJjOQu7R"
+   ],
+   "behaviors": [
+    {
+     "_id": "4AjzVzrqnOtQyS2M",
+     "name": "Use Stairs",
+     "type": "changeLevel",
+     "system": {
+      "movementActions": [
+       "walk"
+      ]
+     },
+     "disabled": false
+    }
+   ]
+  },
+  {
+   "_id": "ikJTF2W3h7FXwZNQ",
+   "name": "Stair Layer_02 ↔ Layer_03",
+   "color": "#b0cc28",
+   "shapes": [
+    {
+     "type": "rectangle",
+     "x": 4947.956,
+     "y": 5860.32471,
+     "width": 418.134277,
+     "height": 128.789551,
+     "rotation": 0,
+     "hole": false
+    }
+   ],
+   "elevation": {
+    "top": 30,
+    "bottom": 10,
+    "topInclusive": false
+   },
+   "levels": [
+    "y20Z6ZDJ96EUztjD",
+    "jxiYCqfsqJjOQu7R"
+   ],
+   "behaviors": [
+    {
+     "_id": "reFOzrEZtfYzB7hI",
+     "name": "Use Stairs",
+     "type": "changeLevel",
+     "system": {
+      "movementActions": [
+       "walk"
+      ]
+     },
+     "disabled": false
+    }
+   ]
+  },
+  {
+   "_id": "EX1rqJZCopRYtU3N",
+   "name": "Stair Layer_02 ↔ Layer_03",
+   "color": "#b0cc28",
+   "shapes": [
+    {
+     "type": "rectangle",
+     "x": 4083.91357,
+     "y": 5858.879,
+     "width": 418.134277,
+     "height": 128.789063,
+     "rotation": 0,
+     "hole": false
+    }
+   ],
+   "elevation": {
+    "top": 30,
+    "bottom": 10,
+    "topInclusive": false
+   },
+   "levels": [
+    "y20Z6ZDJ96EUztjD",
+    "jxiYCqfsqJjOQu7R"
+   ],
+   "behaviors": [
+    {
+     "_id": "BcjUMnW1gujkeh1j",
+     "name": "Use Stairs",
+     "type": "changeLevel",
+     "system": {
+      "movementActions": [
+       "walk"
+      ]
+     },
+     "disabled": false
+    }
+   ]
+  },
+  {
+   "_id": "Z7SZifkhEDjJZppZ",
+   "name": "Stair Layer_02 ↔ Layer_03",
+   "color": "#b0cc28",
+   "shapes": [
+    {
+     "type": "rectangle",
+     "x": 7511.33057,
+     "y": 4832.908,
+     "width": 128.789551,
+     "height": 418.1338,
+     "rotation": 0,
+     "hole": false
+    }
+   ],
+   "elevation": {
+    "top": 30,
+    "bottom": 10,
+    "topInclusive": false
+   },
+   "levels": [
+    "y20Z6ZDJ96EUztjD",
+    "jxiYCqfsqJjOQu7R"
+   ],
+   "behaviors": [
+    {
+     "_id": "mKxiYN5bA9L5kzhH",
+     "name": "Use Stairs",
+     "type": "changeLevel",
+     "system": {
+      "movementActions": [
+       "walk"
+      ]
+     },
+     "disabled": false
+    }
+   ]
+  },
+  {
+   "_id": "yr9wCdpf2CQJDNc0",
+   "name": "Stair Layer_02 ↔ Layer_03",
+   "color": "#b0cc28",
+   "shapes": [
+    {
+     "type": "rectangle",
+     "x": 8433.915,
+     "y": 5858.879,
+     "width": 418.1338,
+     "height": 128.789551,
+     "rotation": 0,
+     "hole": false
+    }
+   ],
+   "elevation": {
+    "top": 30,
+    "bottom": 10,
+    "topInclusive": false
+   },
+   "levels": [
+    "y20Z6ZDJ96EUztjD",
+    "jxiYCqfsqJjOQu7R"
+   ],
+   "behaviors": [
+    {
+     "_id": "EK8UtSLMC1ZiTp7P",
+     "name": "Use Stairs",
+     "type": "changeLevel",
+     "system": {
+      "movementActions": [
+       "walk"
+      ]
+     },
+     "disabled": false
+    }
+   ]
+  },
+  {
+   "_id": "gcVrq3XIfSqV6wXx",
+   "name": "Stair Layer_02 ↔ Layer_03",
+   "color": "#b0cc28",
+   "shapes": [
+    {
+     "type": "rectangle",
+     "x": 9297.955,
+     "y": 5860.325,
+     "width": 418.1338,
+     "height": 128.789063,
+     "rotation": 0,
+     "hole": false
+    }
+   ],
+   "elevation": {
+    "top": 30,
+    "bottom": 10,
+    "topInclusive": false
+   },
+   "levels": [
+    "y20Z6ZDJ96EUztjD",
+    "jxiYCqfsqJjOQu7R"
+   ],
+   "behaviors": [
+    {
+     "_id": "hV0Z1NXffxuKEGLM",
+     "name": "Use Stairs",
+     "type": "changeLevel",
+     "system": {
+      "movementActions": [
+       "walk"
+      ]
+     },
+     "disabled": false
+    }
+   ]
+  },
+  {
+   "_id": "EAmk1uJLx0zblzPQ",
+   "name": "Stair Layer_02 ↔ Layer_03",
+   "color": "#b0cc28",
+   "shapes": [
+    {
+     "type": "rectangle",
+     "x": 5859.81934,
+     "y": 3911.48242,
+     "width": 193.037109,
+     "height": 125.246582,
+     "rotation": 0,
+     "hole": false
+    }
+   ],
+   "elevation": {
+    "top": 30,
+    "bottom": 10,
+    "topInclusive": false
+   },
+   "levels": [
+    "y20Z6ZDJ96EUztjD",
+    "jxiYCqfsqJjOQu7R"
+   ],
+   "behaviors": [
+    {
+     "_id": "dmB8yhYTF0L3JMDY",
+     "name": "Use Stairs",
+     "type": "changeLevel",
+     "system": {
+      "movementActions": [
+       "walk"
+      ]
+     },
+     "disabled": false
+    }
+   ]
+  },
+  {
+   "_id": "GdR6Jw5wLpmBX63q",
+   "name": "Stair Layer_02 ↔ Layer_03",
+   "color": "#b0cc28",
+   "shapes": [
+    {
+     "type": "rectangle",
+     "x": 7747.14648,
+     "y": 4061.26416,
+     "width": 193.0376,
+     "height": 125.246582,
+     "rotation": 0,
+     "hole": false
+    }
+   ],
+   "elevation": {
+    "top": 30,
+    "bottom": 10,
+    "topInclusive": false
+   },
+   "levels": [
+    "y20Z6ZDJ96EUztjD",
+    "jxiYCqfsqJjOQu7R"
+   ],
+   "behaviors": [
+    {
+     "_id": "hdqcFMYhmTfBjQCk",
+     "name": "Use Stairs",
+     "type": "changeLevel",
+     "system": {
+      "movementActions": [
+       "walk"
+      ]
+     },
+     "disabled": false
+    }
+   ]
+  },
+  {
+   "_id": "wbUIiTGrqOxJ4X5I",
+   "name": "Stair Layer_03 ↔ Layer_04",
+   "color": "#b0cc28",
+   "shapes": [
+    {
+     "type": "rectangle",
+     "x": 7361.33154,
+     "y": 5432.908,
+     "width": 128.789551,
+     "height": 418.1338,
+     "rotation": 0,
+     "hole": false
+    }
+   ],
+   "elevation": {
+    "top": 40,
+    "bottom": 20,
+    "topInclusive": false
+   },
+   "levels": [
+    "jxiYCqfsqJjOQu7R",
+    "lA2Uw470v5Jz5j7A"
+   ],
+   "behaviors": [
+    {
+     "_id": "6fVpflS3FtT0Q4N5",
+     "name": "Use Stairs",
+     "type": "changeLevel",
+     "system": {
+      "movementActions": [
+       "walk"
+      ]
+     },
+     "disabled": false
+    }
+   ]
+  },
+  {
+   "_id": "mBO6lvHOW9v1ZPmP",
+   "name": "Stair Layer_03 ↔ Layer_04",
+   "color": "#b0cc28",
+   "shapes": [
+    {
+     "type": "rectangle",
+     "x": 6311.33057,
+     "y": 5432.908,
+     "width": 128.789551,
+     "height": 418.1338,
+     "rotation": 0,
+     "hole": false
+    }
+   ],
+   "elevation": {
+    "top": 40,
+    "bottom": 20,
+    "topInclusive": false
+   },
+   "levels": [
+    "jxiYCqfsqJjOQu7R",
+    "lA2Uw470v5Jz5j7A"
+   ],
+   "behaviors": [
+    {
+     "_id": "XWED4XFLIbDy9Qaw",
+     "name": "Use Stairs",
+     "type": "changeLevel",
+     "system": {
+      "movementActions": [
+       "walk"
+      ]
+     },
+     "disabled": false
+    }
+   ]
+  },
+  {
+   "_id": "B2h2I8hLYHSgzbez",
+   "name": "Stair Layer_03 ↔ Layer_04",
+   "color": "#b0cc28",
+   "shapes": [
+    {
+     "type": "rectangle",
+     "x": 7662.27051,
+     "y": 3608.81348,
+     "width": 125.246582,
+     "height": 193.038086,
+     "rotation": 0,
+     "hole": false
+    }
+   ],
+   "elevation": {
+    "top": 40,
+    "bottom": 20,
+    "topInclusive": false
+   },
+   "levels": [
+    "jxiYCqfsqJjOQu7R",
+    "lA2Uw470v5Jz5j7A"
+   ],
+   "behaviors": [
+    {
+     "_id": "HEc3zKAO6DyJsSPG",
+     "name": "Use Stairs",
+     "type": "changeLevel",
+     "system": {
+      "movementActions": [
+       "walk"
+      ]
+     },
+     "disabled": false
+    }
+   ]
+  },
+  {
+   "_id": "i8zgstGYz3pxFiVq",
+   "name": "Stair Layer_04 ↔ Layer_05",
+   "color": "#b0cc28",
+   "shapes": [
+    {
+     "type": "rectangle",
+     "x": 6012.488,
+     "y": 3846.14258,
+     "width": 125.246582,
+     "height": 193.0376,
+     "rotation": 0,
+     "hole": false
+    }
+   ],
+   "elevation": {
+    "top": 50,
+    "bottom": 30,
+    "topInclusive": false
+   },
+   "levels": [
+    "lA2Uw470v5Jz5j7A",
+    "3Tw6KkeHWItw0z3O"
+   ],
+   "behaviors": [
+    {
+     "_id": "6Nr4yh711S6FKXdF",
+     "name": "Use Stairs",
+     "type": "changeLevel",
+     "system": {
+      "movementActions": [
+       "walk"
+      ]
+     },
+     "disabled": false
+    }
+   ]
+  },
+  {
+   "_id": "1M71l7HY8DE5eNJY",
+   "name": "Stair Layer_04 ↔ Layer_05",
+   "color": "#b0cc28",
+   "shapes": [
+    {
+     "type": "rectangle",
+     "x": 6547.14746,
+     "y": 3611.26416,
+     "width": 193.0376,
+     "height": 125.246094,
+     "rotation": 0,
+     "hole": false
+    }
+   ],
+   "elevation": {
+    "top": 50,
+    "bottom": 30,
+    "topInclusive": false
+   },
+   "levels": [
+    "lA2Uw470v5Jz5j7A",
+    "3Tw6KkeHWItw0z3O"
+   ],
+   "behaviors": [
+    {
+     "_id": "sHMelURBB8oZxAOb",
+     "name": "Use Stairs",
+     "type": "changeLevel",
+     "system": {
+      "movementActions": [
+       "walk"
+      ]
+     },
+     "disabled": false
+    }
+   ]
+  },
+  {
+   "_id": "aj53ldF9GS6vcBWo",
+   "name": "Stair Layer_04 ↔ Layer_05",
+   "color": "#b0cc28",
+   "shapes": [
+    {
+     "type": "rectangle",
+     "x": 7059.819,
+     "y": 3611.484,
+     "width": 193.0376,
+     "height": 125.246094,
+     "rotation": 0,
+     "hole": false
+    }
+   ],
+   "elevation": {
+    "top": 50,
+    "bottom": 30,
+    "topInclusive": false
+   },
+   "levels": [
+    "lA2Uw470v5Jz5j7A",
+    "3Tw6KkeHWItw0z3O"
+   ],
+   "behaviors": [
+    {
+     "_id": "JiXDK8eh460mTrl7",
+     "name": "Use Stairs",
+     "type": "changeLevel",
+     "system": {
+      "movementActions": [
+       "walk"
+      ]
+     },
+     "disabled": false
+    }
+   ]
+  },
+  {
+   "_id": "znf5RQxOCNYSXgi9",
+   "name": "Stair Layer_04 ↔ Layer_05",
+   "color": "#b0cc28",
+   "shapes": [
+    {
+     "type": "rectangle",
+     "x": 7662.26953,
+     "y": 4058.815,
+     "width": 125.246582,
+     "height": 193.0376,
+     "rotation": 0,
+     "hole": false
+    }
+   ],
+   "elevation": {
+    "top": 50,
+    "bottom": 30,
+    "topInclusive": false
+   },
+   "levels": [
+    "lA2Uw470v5Jz5j7A",
+    "3Tw6KkeHWItw0z3O"
+   ],
+   "behaviors": [
+    {
+     "_id": "mAQPnLQcFY8oncpY",
+     "name": "Use Stairs",
+     "type": "changeLevel",
+     "system": {
+      "movementActions": [
+       "walk"
+      ]
+     },
+     "disabled": false
+    }
+   ]
+  },
+  {
+   "_id": "r95zgbW2vJB7jLJY",
+   "name": "Stair Layer_05 ↔ Layer_06",
+   "color": "#b0cc28",
+   "shapes": [
+    {
+     "type": "rectangle",
+     "x": 6761.21729,
+     "y": 3717.44873,
+     "width": 125.246582,
+     "height": 193.0376,
+     "rotation": 0,
+     "hole": false
+    }
+   ],
+   "elevation": {
+    "top": 60,
+    "bottom": 40,
+    "topInclusive": false
+   },
+   "levels": [
+    "3Tw6KkeHWItw0z3O",
+    "9xsz1PQpzsmGhqwG"
+   ],
+   "behaviors": [
+    {
+     "_id": "X0ATaVUoWDz3RIkj",
+     "name": "Use Stairs",
+     "type": "changeLevel",
+     "system": {
+      "movementActions": [
+       "walk"
+      ]
+     },
+     "disabled": false
+    }
+   ]
+  },
+  {
+   "_id": "hAkYktdLnYedJT23",
+   "name": "Stair Layer_06 ↔ Layer_07",
+   "color": "#b0cc28",
+   "shapes": [
+    {
+     "type": "rectangle",
+     "x": 7512.271,
+     "y": 3608.81348,
+     "width": 125.246582,
+     "height": 193.0376,
+     "rotation": 0,
+     "hole": false
+    }
+   ],
+   "elevation": {
+    "top": 70,
+    "bottom": 50,
+    "topInclusive": false
+   },
+   "levels": [
+    "9xsz1PQpzsmGhqwG",
+    "MjU68AGBfu8oKLA6"
+   ],
+   "behaviors": [
+    {
+     "_id": "OkQwbW8VoRccldkm",
+     "name": "Use Stairs",
+     "type": "changeLevel",
+     "system": {
+      "movementActions": [
+       "walk"
+      ]
+     },
+     "disabled": false
+    }
+   ]
+  },
+  {
+   "_id": "ibZjlvxoXzpC10eD",
+   "name": "Stair Layer_06 ↔ Layer_07",
+   "color": "#b0cc28",
+   "shapes": [
+    {
+     "type": "rectangle",
+     "x": 6162.26953,
+     "y": 3608.81348,
+     "width": 125.246582,
+     "height": 193.0376,
+     "rotation": 0,
+     "hole": false
+    }
+   ],
+   "elevation": {
+    "top": 70,
+    "bottom": 50,
+    "topInclusive": false
+   },
+   "levels": [
+    "9xsz1PQpzsmGhqwG",
+    "MjU68AGBfu8oKLA6"
+   ],
+   "behaviors": [
+    {
+     "_id": "K6or2yHLBOtTQAjJ",
+     "name": "Use Stairs",
+     "type": "changeLevel",
+     "system": {
+      "movementActions": [
+       "walk"
+      ]
+     },
+     "disabled": false
+    }
+   ]
+  }
+ ],
+ "initialLevel": "QzFJwA4xudXWtt8h",
+ "_stats": {
+  "coreVersion": "14.359"
+ }
+}
