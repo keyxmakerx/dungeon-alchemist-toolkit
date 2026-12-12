@@ -16,7 +16,9 @@
 import { MODULE_ID, TODO_FLAG } from "./constants.js";
 import { requireGM, t } from "./util.js";
 import { getSceneLevels, getCurrentLevelId, getInitialLevelId, viewLevel } from "./levels.js";
-import { getPortalLinkGroups, getScenePortals, getRegionBehaviors, getPortalFlag, deletePortalLink, bindPortals, regionCenter, regionLevelId, regionLevelIds, adoptLegacyRegion, LEGACY_LINK_PREFIX } from "./portal/portal-core.js";
+import { getPortalLinkGroups, getScenePortals, getRegionBehaviors, getPortalFlag, deletePortalLink, bindPortals, regionCenter, regionLevelId, regionLevelIds, adoptLegacyRegion, convertLegacyStairs, LEGACY_LINK_PREFIX } from "./portal/portal-core.js";
+import { isEmbedded, embeddedBytes, stairwellsFromRegions } from "./scene-export.js";
+import { unpackScenePicturesInPlace } from "./scene-unpack.js";
 import { updateLevel, setStartLevel, moveLevel, openNativeLevels, replaceLevelImage, addLevel, removeLevel } from "./scene-levels-edit.js";
 import { assignLanes, unreachableFloors, hasCrossFloorStairs } from "./building.js";
 import { safeDecode } from "./floor-grouping.js";
@@ -102,6 +104,8 @@ export class DALevelManager extends HandlebarsApplicationMixin(ApplicationV2) {
   _gotoNext = new Map();
   /** Set while drawing: every floor is joined, so the "left to do" list can go. */
   _todoDone = false;
+  /** True while a long write (saving pictures, adopting stairs) runs, so a second click waits. */
+  _busy = false;
 
   static DEFAULT_OPTIONS = {
     id: "da-level-manager",
@@ -130,6 +134,8 @@ export class DALevelManager extends HandlebarsApplicationMixin(ApplicationV2) {
       editStair: DALevelManager.#onEditStair,
       addFloorStair: DALevelManager.#onAddFloorStair,
       adoptStair: DALevelManager.#onAdoptStair,
+      adoptAll: DALevelManager.#onAdoptAll,
+      savePictures: DALevelManager.#onSavePictures,
       removeStair: DALevelManager.#onRemoveStair,
       setWindows: DALevelManager.#onSetWindows
     }
@@ -262,8 +268,18 @@ export class DALevelManager extends HandlebarsApplicationMixin(ApplicationV2) {
       };
     }
 
+    // Pictures stored inside the scene (Foundry's own Import Data of the one-file
+    // export) are sent to every player on joining; offer to save them as files.
+    const embedded = levelsAsc.filter((l) => isEmbedded(l.background?.src));
+    const embeddedNote = embedded.length && game.user?.isGM
+      ? t("DAT.Dash.Embedded", { mb: Math.max(1, Math.round(embeddedBytes(embedded) / (1024 * 1024))) })
+      : "";
+    const notAdopted = links.filter((k) => k.legacy).length;
+
     const tab = this._tab === "stairs" ? "stairs" : "floors";
     return {
+      embeddedNote,
+      adoptAll: notAdopted >= 2 ? t("DAT.Dash.AdoptAll", { count: notAdopted }) : "",
       hasScene: true,
       isViewed,
       isFloors: tab === "floors",
@@ -626,6 +642,41 @@ export class DALevelManager extends HandlebarsApplicationMixin(ApplicationV2) {
     } catch (err) {
       ui.notifications?.error?.(t("DAT.Stairs.AdoptFailed", { error: err.message }));
       console.error(err);
+    }
+    this.render();
+  }
+
+  /**
+   * Replace every stair not adopted yet with a linked stair at the same place
+   * and on the same floors; each old one goes only once its replacement exists.
+   */
+  static async #onAdoptAll() {
+    if (this._busy) return;
+    this._busy = true;
+    try {
+      const { converted, failed } = await convertLegacyStairs(this.scene, stairwellsFromRegions, { label: t("DAT.Stairs.DefaultName") });
+      if (converted) ui.notifications?.info?.(t("DAT.Stairs.AdoptedAll", { count: converted }));
+      if (failed) ui.notifications?.warn?.(t("DAT.Stairs.AdoptAllFailed", { count: failed }));
+    } catch (err) {
+      ui.notifications?.error?.(t("DAT.Stairs.AdoptFailed", { error: err.message }));
+      console.error(err);
+    } finally {
+      this._busy = false;
+    }
+    this.render();
+  }
+
+  /** Save floor pictures stored inside the scene as files in the world. */
+  static async #onSavePictures() {
+    if (this._busy) return;
+    this._busy = true;
+    try {
+      await unpackScenePicturesInPlace(this.scene);
+    } catch (err) {
+      ui.notifications?.error?.(t("DAT.Unpack.ReadFailed", { error: err.message }));
+      console.error(err);
+    } finally {
+      this._busy = false;
     }
     this.render();
   }

@@ -85,6 +85,69 @@ async function _copyMedia(srcUrl, destFolder, kebabStem, ext) {
 }
 
 /**
+ * One floor as a Scene Level source. Both importers build floors through this,
+ * so a floor looks the same however it came in.
+ *
+ * @param {{_id:string, name:string, bottom:number, top:number, src:string|null, color:string, visibilityIds?:string[], sort:number}} p
+ * @returns {object}
+ */
+export function buildLevelSource({ _id, name, bottom, top, src, color, visibilityIds = [], sort }) {
+  return {
+    _id,
+    name,
+    elevation: { bottom, top },
+    background: { src: src || null, color, tint: "#ffffff", alphaThreshold: 0.75 },
+    foreground: { src: null, tint: "#ffffff", alphaThreshold: 0.75 },
+    fog: { src: null },
+    textures: { anchorX: 0.5, anchorY: 0.5, fit: "fill", scaleX: 1, scaleY: 1 },
+    visibility: { levels: [...visibilityIds] },
+    sort,
+    flags: {}
+  };
+}
+
+/**
+ * The scene-wide part of an imported Scene (size, grid, lighting), shared by
+ * both importers. Floors, walls and lights are added by the caller.
+ *
+ * @returns {object}
+ */
+export function buildSceneShell({ name, width, height, padding, backgroundColor, gridSize, gridColor, gridAlpha, gridDistance, gridUnits, darkness, globalLight }) {
+  return {
+    name,
+    width,
+    height,
+    padding,
+    background: { color: backgroundColor },
+    grid: {
+      type: 1,
+      size: gridSize,
+      style: "solidLines",
+      thickness: 1,
+      color: gridColor,
+      alpha: gridAlpha,
+      distance: gridDistance,
+      units: gridUnits
+    },
+    tokenVision: true,
+    // Fog is left out so the scene takes the world's default fog settings.
+    environment: {
+      darknessLevel: darkness,
+      darknessLock: false,
+      globalLight: {
+        enabled: globalLight,
+        alpha: 0.5, bright: false, color: null, coloration: 1,
+        luminosity: 0, saturation: 0, contrast: 0, shadows: 0,
+        darkness: { min: 0, max: 1 }
+      },
+      cycle: true,
+      base: { hue: 0, intensity: 0, luminosity: 0, saturation: 0, shadows: 0 },
+      dark: { hue: 0, intensity: 0, luminosity: -0.25, saturation: 0, shadows: 0 }
+    }
+  };
+}
+
+/**
  * Import a Dungeon Alchemist folder as a single v14 Scene with Levels.
  *
  * @param {object} params
@@ -242,26 +305,7 @@ export async function importFolder({ source, path, bucket = "", pairs = null, ba
     const defaultTop = (i + 1) * FLOOR_HEIGHT;
     const bottom = Number.isFinite(ov?.bottom) ? ov.bottom : defaultBottom;
     const top    = Number.isFinite(ov?.top)    ? ov.top    : defaultTop;
-    return {
-      _id: foundry.utils.randomID(),
-      name,
-      elevation: { bottom, top },
-      background: {
-        src: f.media,
-        color: backgroundColor,
-        tint: "#ffffff",
-        alphaThreshold: 0.75
-      },
-      foreground: { src: null, tint: "#ffffff", alphaThreshold: 0.75 },
-      fog: { src: null },
-      textures: {
-        anchorX: 0.5, anchorY: 0.5,
-        fit: "fill", scaleX: 1, scaleY: 1
-      },
-      visibility: { levels: [] },
-      sort: i,
-      flags: {}
-    };
+    return buildLevelSource({ _id: foundry.utils.randomID(), name, bottom, top, src: f.media, color: backgroundColor, sort: i });
   });
 
   // Build visibility.levels from the isRoof shortcut: a roof floor also shows the
@@ -301,36 +345,20 @@ export async function importFolder({ source, path, bucket = "", pairs = null, ba
   console.log(`[DA Importer] built ${levels.length} levels, ${walls.length} walls, ${lights.length} lights; joined ${endsJoined} wall ends within ${tolerance}px`);
 
   const sceneData = {
-    name: stem || "Dungeon Alchemist Map",
-    width: sceneWidth,
-    height: sceneHeight,
-    padding: scenePadding,
-    background: { color: backgroundColor },
-    grid: {
-      type: 1,
-      size: sceneGrid,
-      style: "solidLines",
-      thickness: 1,
-      color: sceneGridColor,
-      alpha: gridAlpha,
-      distance: sceneGridDistance,
-      units: typeof first.gridUnits === "string" ? first.gridUnits : "ft"
-    },
-    tokenVision: true,
-    // Fog is left out so the scene takes the world's default fog settings.
-    environment: {
-      darknessLevel: Number.isFinite(first.darkness) ? Math.min(Math.max(first.darkness, 0), 1) : 0,
-      darknessLock: false,
-      globalLight: {
-        enabled: !!first.globalLight,
-        alpha: 0.5, bright: false, color: null, coloration: 1,
-        luminosity: 0, saturation: 0, contrast: 0, shadows: 0,
-        darkness: { min: 0, max: 1 }
-      },
-      cycle: true,
-      base: { hue: 0, intensity: 0, luminosity: 0, saturation: 0, shadows: 0 },
-      dark: { hue: 0, intensity: 0, luminosity: -0.25, saturation: 0, shadows: 0 }
-    },
+    ...buildSceneShell({
+      name: stem || "Dungeon Alchemist Map",
+      width: sceneWidth,
+      height: sceneHeight,
+      padding: scenePadding,
+      backgroundColor,
+      gridSize: sceneGrid,
+      gridColor: sceneGridColor,
+      gridAlpha,
+      gridDistance: sceneGridDistance,
+      gridUnits: typeof first.gridUnits === "string" ? first.gridUnits : "ft",
+      darkness: Number.isFinite(first.darkness) ? Math.min(Math.max(first.darkness, 0), 1) : 0,
+      globalLight: !!first.globalLight
+    }),
     levels,
     // floors[i] ↔ levels[i], so the initial floor's index in floors is its index
     // in levels. Using the carried _initial flag keeps it correct even if a floor

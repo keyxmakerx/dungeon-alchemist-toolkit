@@ -8,12 +8,13 @@ import { registerPlayerPortalHooks } from "./portal/portal-player-overlay.js";
 import { getPortalFlag, regionUuid, unlinkDeletedPortal } from "./portal/portal-core.js";
 import { MODULE_ID, SETTING_IMPORTER_DEFAULTS, SETTING_RETIRED_NOTE } from "./constants.js";
 import { requireGM, t } from "./util.js";
+import { unpackScenePicturesInPlace } from "./scene-unpack.js";
 
 /**
  * Open the import window, or bring the open one forward. Given a folder, the
  * window goes straight to it.
  *
- * @param {{source?:string, path?:string, copied?:number}} [opts]
+ * @param {{source?:string, path?:string, copied?:number, saved?:number}} [opts]
  */
 function openImporter(opts) {
   if (!requireGM()) return null;
@@ -72,6 +73,11 @@ Hooks.once("init", () => {
     LinkStairs: (opts) => { if (!requireGM()) return null; return startLinkRegions(canvas?.scene, opts); },
     // Add another floor to an existing stair.
     AddFloorToLink: (linkId) => { if (!requireGM()) return null; return addFloorToLink(canvas?.scene, linkId); },
+    // Save floor pictures stored inside a scene as files (default: the viewed scene).
+    UnpackScenePictures: (sceneId) => {
+      if (!requireGM()) return null;
+      return unpackScenePicturesInPlace(sceneId ? game.scenes?.get(sceneId) : canvas?.scene);
+    },
     // Kept so old macros keep working.
     StairsManager: () => openRetired(),
     AddRegion: () => openRetired()
