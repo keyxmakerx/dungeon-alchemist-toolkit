@@ -28,8 +28,10 @@ the `v`), which builds first and creates the release with its files. Never publi
   grouping, the wall mapping and joining of near-touching wall ends, what a
   window does, which floors keep weather off, floor naming and heights, the side view of the building, what a folder drop is,
   floor editing against a stand-in Scene (with Regions following a moved
-  floor), re-wiring a stair link, and spotting export data or see-through
-  floors the importer doesn't handle yet.
+  floor), re-wiring a stair link, reading the one-file Foundry V14 export
+  (against a trimmed real export in `test/fixtures/`) and making its
+  stairwells, and spotting export data or see-through floors the importer
+  doesn't handle yet.
 - `assets/demo/` — sample Dungeon Alchemist export used in the README preview.
 
 ## Checking a change

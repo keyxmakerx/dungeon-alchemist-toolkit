@@ -47,10 +47,12 @@ fields it declares (plural `destinations` preferred). More than one destination
 forces the picker so native never chooses at random. Region visibility to
 players is the native `hidden` field.
 
-Every link has a `linkId` stamped on each member. Regions made by the retired
-`changeLevel` tool get a synthetic `legacy:` link id and are listed as "made
-with the old tool", with **Adopt** (mint a `linkId`, keep the transit
-behavior) and **Delete**.
+Every link has a `linkId` stamped on each member. Regions that carry a
+`changeLevel` behavior and no link (the retired tool's, Dungeon Alchemist's own
+stairs after Foundry's Import Data) get a synthetic `legacy:` link id and are
+listed as "not adopted yet", with **Adopt** (mint a `linkId`, keep the transit
+behavior) and **Delete**. With two or more, **Adopt all** replaces each with a
+linked stairwell at the same rectangle on the same floors.
 
 ## Native v14 surface
 
@@ -60,7 +62,7 @@ behavior) and **Delete**.
 | `viewLevel` / `cycleLevel` | Use for "switch to level" (`levels.js`). No custom level switching. |
 | Regions V2 | Portals are Regions; any native shape works. |
 | `TeleportToken` | The movement engine. |
-| `ChangeLevel` | Not used for new stairs. Regions that carry it are listed and can be adopted. |
+| `ChangeLevel` | Not used for new stairs. Regions that carry it are listed and can be adopted. Dungeon Alchemist's own `changeLevel` stairs become linked stairwells when its one-file export is imported, or with **Adopt all**. |
 | `DefineSurface` | Not reimplemented. |
 | Placeables tab | Not duplicated. The Stairs tab is stairs-only, cross-level, with linking. |
 | Fog of war | Nothing to add. Foundry keeps explored fog per scene, floor and user, so a token that changes floor uncovers that floor's own fog. A teleport within one floor stays on one fog sheet. |

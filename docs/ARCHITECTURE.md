@@ -88,8 +88,9 @@ no-ops for a non-GM caller.
   level starts at 0, floors below it are below zero, and no two floors share
   a height. Covered by `test/floor-naming.test.mjs`.
 - `drop-files.js` — pure: whether a drag from the desktop could be an export
-  (`looksLikeExportDrag`), which dropped files make up floors
-  (`exportFileNames`) and a safe folder name (`safeFolderName`). Covered by
+  (`looksLikeExportDrag`, a lone `.json` included), which dropped files make
+  up floors (`exportFileNames`), which kind of export a list of files is
+  (`exportKind`) and a safe folder name (`safeFolderName`). Covered by
   `test/drop-files.test.mjs`.
 - `drop-import.js` — the folder drop. Capture-phase `dragover` / `drop`
   listeners on the document, GM only, that claim a drop only when it holds a
@@ -97,6 +98,48 @@ no-ops for a non-GM caller.
   picker; every other drop is left untouched. The files are uploaded into
   `worlds/<world>/da-imported/<map>/` and the import window opens there.
 - `floor-rows.js` — the thumbnail builder for the import window's floor rows.
+
+### The one-file Foundry V14 export
+
+Dungeon Alchemist's "Foundry V14" export is one `.json` holding a whole Scene:
+floors, walls, lights, stair Regions, and every floor picture embedded as a
+base64 data URI. A scene carrying those is sent to every player on joining,
+so the pictures always become files before a scene is made.
+
+- `scene-export.js` — pure, covered by `test/scene-export.test.mjs` against a
+  trimmed real export (`test/fixtures/lions-gate-trimmed.json`). Tells the
+  file apart from its first 8 KB (`isSceneExportHead`,
+  `headHasEmbeddedPictures`); reads and checks it (`readSceneExport`: floors
+  bottom-first, Dungeon Alchemist's floor ids kept when valid and unique,
+  walls and lights that name no floor counted and skipped); maps a wall
+  (`mapSceneWall`: Foundry's own values kept when this Foundry has them, else a
+  full block; doors keep their open state and get the picked look and sound;
+  see-through barriers get `WINDOW_FLAG`) and a light (`mapSceneLight`); "every
+  floor below shows" (`levelsVisibleBelow`); one stairwell per stair Region
+  (`stairwellsFromRegions`); and the picture files (`parseDataUri`,
+  `base64ToBytes` in 4 MiB slices, `pictureFileName`, `sceneFileName`,
+  `slimSceneExport`).
+- `scene-unpack.js` — saves the pictures, one floor at a time, into
+  `worlds/<world>/da-imported/<map>/` with a copy of the scene that points at
+  them (`unpackSceneExport`), or, for a scene already brought in with
+  Foundry's own Import Data, saves them and points each floor at its file
+  (`unpackScenePicturesInPlace`, `DA.UnpackScenePictures()`). A floor that
+  can't be saved is named and skipped. `readHead` reads only a file's start.
+- `scene-import.js` — `importSceneExport` builds the Scene from the saved
+  copy: the window's order, names, heights and start floor; Dungeon
+  Alchemist's floor ids, walls (with `wall-joins.js`) and lights; each
+  floor shows every floor below it. It refuses a file that still has
+  embedded pictures. It then makes the stairs with `createStairwells`, and
+  sky cover follows as for any import. The shared `buildLevelSource` and
+  `buildSceneShell` in `da-importer.js` keep a floor and the scene identical
+  whichever importer made them.
+- The import window takes this format when a folder has no floor pairs and
+  exactly one `.json` (`exportKind` in `drop-files.js`) whose start is a scene
+  export. With pictures still embedded it shows only the status line and a
+  **Save pictures** button; once saved it lists the floors, with street level
+  and Start on Dungeon Alchemist's start floor, and hides the Roof column and
+  the copy option. The drop takes a lone `.json` only when it is not over a
+  window, the sidebar or a Foundry control.
 
 A scene imported with more than one floor carries a `todo` flag
 (`TODO_FLAG`), which is what makes the Level Manager show its "Left to do"
@@ -171,7 +214,13 @@ supplies what native lacks — linking, a list to manage them, and overlays.
   entrance goes first, a link keeps its direction (read from `twoWay`, or
   from its ends' behaviors on a link made before that was stored), and only
   a trap's entrance is forced hidden, so an end the GM hid stays hidden.
-  `createLinkedStairs` removes the ends it made if joining them fails. Also handles adoption
+  `createLinkedStairs` removes the ends it made if joining them fails.
+  `createStairwells` makes many stairwells at once (one Region create, then
+  each end's teleport to every other end), taking away any it can't join;
+  `buildStairwellSources` builds its Region sources and is covered by
+  `test/stairwell-sources.test.mjs`. `convertLegacyStairs` (the Stairs tab's
+  **Adopt all**) replaces every floor-change Region with such a stairwell and
+  deletes the old Region only once its replacement exists. Also handles adoption
   (`adoptLegacyRegion`) of areas made by the retired `changeLevel` region
   tool, and
   `unlinkDeletedPortal`, which the active GM runs on `deleteRegion` to take a
