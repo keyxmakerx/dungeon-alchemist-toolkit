@@ -263,6 +263,12 @@ export class DAImporterDialog extends HandlebarsApplicationMixin(ApplicationV2) 
     }
     if (!read.levels.length) return null;
     const stairs = stairwellsFromRegions(read.regions, read.levels.map((l) => l._id)).stairwells.length;
+    // The quick check reads only the file's start; a later floor can still
+    // hold its picture, and then Save pictures must be offered, not Import.
+    if (read.levels.some((l) => isEmbedded(l.src))) {
+      this._sceneExport = { url, file, name: read.name, embedded: true, mb: await this._sizeInMb(url), stairs };
+      return { pairs: [], startLevelId: null };
+    }
     this._sceneExport = { url, file, name: read.name, embedded: false, mb: null, stairs };
     const pairs = read.levels.map((l, i) => ({ stem: l.name, index: i, canonical: false, seq: i, json: url, media: l.src ?? "", levelId: l._id }));
     return { pairs, startLevelId: read.initialLevelId };

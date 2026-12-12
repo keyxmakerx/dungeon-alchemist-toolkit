@@ -89,6 +89,15 @@ function describeLink(linkId, entries, levelsAsc) {
   };
 }
 
+/** Stairs not adopted yet that Adopt all can replace (see stairwellsFromRegions). */
+function adoptableCount(scene, levelIds) {
+  const legacy = getScenePortals(scene, { includeLegacy: true }).filter((e) => e.legacy).map((e) => {
+    const src = typeof e.region.toObject === "function" ? e.region.toObject() : e.region;
+    return { ...src, levels: regionLevelIds(e.region) };
+  });
+  return stairwellsFromRegions(legacy, levelIds).stairwells.length;
+}
+
 export class DALevelManager extends HandlebarsApplicationMixin(ApplicationV2) {
   /** Scene this window was opened for; null follows the scene on the canvas. */
   _sceneId = null;
@@ -274,7 +283,9 @@ export class DALevelManager extends HandlebarsApplicationMixin(ApplicationV2) {
     const embeddedNote = embedded.length && game.user?.isGM
       ? t("DAT.Dash.Embedded", { mb: Math.max(1, Math.round(embeddedBytes(embedded) / (1024 * 1024))) })
       : "";
-    const notAdopted = links.filter((k) => k.legacy).length;
+    // Count only the stairs Adopt all can actually replace, so the button never
+    // promises more than it does.
+    const notAdopted = adoptableCount(scene, levelsAsc.map((l) => l._id));
 
     const tab = this._tab === "stairs" ? "stairs" : "floors";
     return {
@@ -654,9 +665,10 @@ export class DALevelManager extends HandlebarsApplicationMixin(ApplicationV2) {
     if (this._busy) return;
     this._busy = true;
     try {
-      const { converted, failed } = await convertLegacyStairs(this.scene, stairwellsFromRegions, { label: t("DAT.Stairs.DefaultName") });
+      const { converted, failed, skipped } = await convertLegacyStairs(this.scene, stairwellsFromRegions, { label: t("DAT.Stairs.DefaultName") });
       if (converted) ui.notifications?.info?.(t("DAT.Stairs.AdoptedAll", { count: converted }));
       if (failed) ui.notifications?.warn?.(t("DAT.Stairs.AdoptAllFailed", { count: failed }));
+      if (skipped) ui.notifications?.warn?.(t("DAT.Stairs.AdoptAllSkipped", { count: skipped }));
     } catch (err) {
       ui.notifications?.error?.(t("DAT.Stairs.AdoptFailed", { error: err.message }));
       console.error(err);

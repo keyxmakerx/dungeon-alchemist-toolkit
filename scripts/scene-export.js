@@ -328,13 +328,16 @@ export function stairwellsFromRegions(regions, levelIdsAsc) {
   for (const r of regions ?? []) {
     const behaviors = Array.isArray(r?.behaviors) ? r.behaviors : [];
     if (!behaviors.some((b) => b?.type === "changeLevel" && !b.disabled)) { skipped++; continue; }
+    // Replacing a region deletes it, so one carrying anything else the GM added
+    // (a macro, a pause) is left alone rather than losing that.
+    if (behaviors.some((b) => b?.type !== "changeLevel")) { skipped++; continue; }
     const ids = [...new Set(Array.isArray(r.levels) ? r.levels : [])].filter((id) => order.has(id));
     if (ids.length < 2) { skipped++; continue; }
     ids.sort((a, b) => order.get(a) - order.get(b));
     const rects = (Array.isArray(r.shapes) ? r.shapes : []).filter((s) =>
-      s?.type === "rectangle" && !s.hole &&
+      s?.type === "rectangle" && !s.hole && !(s.rotation) &&
       [s.x, s.y, s.width, s.height].every(Number.isFinite) && s.width > 0 && s.height > 0);
-    if (!rects.length) { skipped++; continue; }
+    if (!rects.length || (r.shapes ?? []).some((s) => s?.rotation)) { skipped++; continue; }
     const [f] = rects;
     const same = rects.every((s) => s.x === f.x && s.y === f.y && s.width === f.width && s.height === f.height);
     let rect = { x: f.x, y: f.y, width: f.width, height: f.height };

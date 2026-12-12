@@ -106,8 +106,11 @@ async function findExport(dirs, loose) {
     const entries = (await readFolder(dir)).filter((e) => e.isFile && isExportFile(e.name));
     const kind = exportKind(entries.map((e) => e.name));
     if (kind === "scene") {
+      // A lone .json that isn't a scene must not stop the other folders being tried.
       const entry = entries.find((e) => /\.json$/i.test(e.name));
-      return { kind, name: dir.name, file: await fileOf(entry) };
+      const file = await fileOf(entry);
+      if (await isSceneFile(file)) return { kind, name: dir.name, file };
+      continue;
     }
     const keep = new Set(exportFileNames(entries.map((e) => e.name)));
     if (!keep.size) continue;
@@ -130,10 +133,13 @@ async function findExport(dirs, loose) {
  *
  * @param {{name:string, file:File}} found
  */
+/** Whether a dropped .json starts like a Dungeon Alchemist scene. */
+async function isSceneFile(file) {
+  try { return isSceneExportHead(await file.slice(0, HEAD_BYTES).text()); } catch (_) { return false; }
+}
+
 async function importDroppedScene(found) {
-  let head = "";
-  try { head = await found.file.slice(0, HEAD_BYTES).text(); } catch (_) { head = ""; }
-  if (!isSceneExportHead(head)) { ui.notifications?.info?.(t("DAT.Drop.NotScene")); return; }
+  if (!(await isSceneFile(found.file))) { ui.notifications?.info?.(t("DAT.Drop.NotScene")); return; }
   const result = await unpackSceneExport({ file: found.file, fallbackName: found.name });
   if (!result) return;
   game.modules.get(MODULE_ID)?.api?.Importer?.({ source: "data", path: result.folder, saved: result.saved });

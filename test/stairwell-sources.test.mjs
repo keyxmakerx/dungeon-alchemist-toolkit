@@ -110,7 +110,17 @@ console.log("D: Adopt all replaces floor-change stairs");
   const out = await convertLegacyStairs(scene, stairwellsFromRegions, { label: "Stairs" });
   check("the two-floor one is replaced, the one-floor one is left", out.converted === 1 && out.skipped === 1 && !regions.has("OLD1") && regions.has("OLD2"));
   const added = [...regions.values()].filter((r) => r.flags?.["dungeon-alchemist-toolkit"]?.portal);
-  check("two linked ends at the same place, keeping the old name", added.length === 2 && added.every((r) => r.shapes[0].x === 1 && r.flags["dungeon-alchemist-toolkit"].portal.label === old.name));
+  check("two linked ends at the same place, named like every other stair", added.length === 2 && added.every((r) => r.shapes[0].x === 1 && r.flags["dungeon-alchemist-toolkit"].portal.label === "Stairs"));
+}
+
+console.log("E: Adopt all leaves alone what it would lose or misplace");
+{
+  const base = { levels: ["L0", "L1"], shapes: [{ type: "rectangle", x: 1, y: 2, width: 30, height: 40 }], behaviors: [{ type: "changeLevel", disabled: false }] };
+  const turned = { ...base, shapes: [{ ...base.shapes[0], rotation: 45 }] };
+  const extra = { ...base, behaviors: [...base.behaviors, { type: "executeMacro" }] };
+  const poly = { ...base, shapes: [{ type: "polygon", points: [0, 0, 10, 0, 10, 10] }] };
+  const out = stairwellsFromRegions([base, turned, extra, poly], ["L0", "L1"]);
+  check("only the plain rectangle is taken; three skipped", out.stairwells.length === 1 && out.skipped === 3);
 }
 
 console.log(`\n${passed} passed, ${failed} failed`);

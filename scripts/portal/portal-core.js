@@ -673,7 +673,7 @@ export async function convertLegacyStairs(scene, toStairwells, { label = "Stairs
     skipped += s;
     if (!stairwells.length) continue;
     let made;
-    try { made = await createStairwells(scene, stairwells, { label: src.name || label }); }
+    try { made = await createStairwells(scene, stairwells, { label }); }
     catch (err) { console.warn("[DA Toolkit] a stair could not be replaced:", err); failed++; continue; }
     if (made.created) {
       try { await scene.deleteEmbeddedDocuments("Region", [region.id]); converted++; }

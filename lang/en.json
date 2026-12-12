@@ -285,6 +285,7 @@
   "DAT.Stairs.AdoptFailed": "The stair could not be adopted ({error}).",
   "DAT.Stairs.AdoptedAll": "{count} stairs adopted.",
   "DAT.Stairs.AdoptAllFailed": "{count} stairs could not be adopted and were left as they were.",
+  "DAT.Stairs.AdoptAllSkipped": "{count} stairs were left as they were: they are turned, drawn as a shape other than a rectangle, or do more than change floor. Use Adopt on each one instead.",
   "DAT.Stairs.UpdateFailed": "The stairs were not saved ({error}).",
   "DAT.Stairs.Deleted": "Stairs deleted.",
   "DAT.Stairs.DeleteFailed": "The stairs could not be deleted ({error}).",
