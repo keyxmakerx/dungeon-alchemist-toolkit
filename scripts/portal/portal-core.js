@@ -575,3 +575,110 @@ export async function unlinkDeletedPortal(scene, deletedUuid, linkId) {
   }
   return changed;
 }
+
+/**
+ * Region sources for whole stairwells: one stair end per floor a stairwell
+ * serves, all at the same rectangle and sharing one link, entrance on the
+ * lowest floor. Behaviors are added once the Regions exist, because each end
+ * points at the others by their final ids.
+ *
+ * @param {Scene|object} scene
+ * @param {{levelIds:string[], rect:{x:number,y:number,width:number,height:number}}[]} stairwells
+ * @param {{label?:string, mode?:string, newId?:()=>string}} [opts]
+ * @returns {{sources:object[], groups:number[][]}}  `groups[k]` lists the indexes in `sources` of stairwell k.
+ */
+export function buildStairwellSources(scene, stairwells, { label = "Stairs", mode = "stairs", newId = () => foundry.utils.randomID() } = {}) {
+  const preset = MODE_PRESETS[mode] ?? MODE_PRESETS.stairs;
+  const sources = [];
+  const groups = [];
+  for (const sw of stairwells ?? []) {
+    const linkId = newId();
+    const group = [];
+    sw.levelIds.forEach((levelId, i) => {
+      group.push(sources.length);
+      sources.push(buildPortalRegionData({
+        scene,
+        x: sw.rect.x, y: sw.rect.y, width: sw.rect.width, height: sw.rect.height,
+        levelId,
+        flag: { linkId, label, mode, role: i === 0 ? "entrance" : "destination", twoWay: true },
+        color: preset.color,
+        hidden: false
+      }));
+    });
+    groups.push(group);
+  }
+  return { sources, groups };
+}
+
+/**
+ * Make whole stairwells in one go: every Region in one create, then each end's
+ * teleport to every other end of its stairwell (two-way, the player picks).
+ * A stairwell whose wiring fails is taken away again and counted, so no
+ * half-joined stair is left on the map.
+ *
+ * @param {Scene} scene
+ * @param {{levelIds:string[], rect:object}[]} stairwells
+ * @param {{label?:string}} [opts]
+ * @returns {Promise<{created:number, failed:number}>}
+ */
+export async function createStairwells(scene, stairwells, { label = "Stairs" } = {}) {
+  if (!requireGM()) return { created: 0, failed: 0 };
+  if (!scene || !stairwells?.length) return { created: 0, failed: 0 };
+  const mode = "stairs";
+  const preset = MODE_PRESETS[mode];
+  const { sources, groups } = buildStairwellSources(scene, stairwells, { label, mode });
+  const regions = await scene.createEmbeddedDocuments("Region", sources);
+  if (!regions?.length || regions.length !== sources.length) throw new Error("Region creation returned no documents.");
+  const message = modeVerb(mode);
+  let created = 0, failed = 0;
+  for (const group of groups) {
+    const ends = group.map((i) => regions[i]);
+    try {
+      const uuids = ends.map((r) => regionUuid(r));
+      for (let i = 0; i < ends.length; i++) {
+        await ends[i].createEmbeddedDocuments("RegionBehavior", [
+          buildTeleportBehavior({ destinations: uuids.filter((_, j) => j !== i), choice: preset.choice, revealed: preset.revealed, message })
+        ]);
+      }
+      created++;
+    } catch (err) {
+      console.warn("[DA Toolkit] a stairwell could not be joined:", err);
+      failed++;
+      try { await scene.deleteEmbeddedDocuments("Region", ends.map((r) => r.id)); } catch (_) { /* the warning already names it */ }
+    }
+  }
+  return { created, failed };
+}
+
+/**
+ * Replace a scene's floor-change stairs (Dungeon Alchemist's, Foundry's own,
+ * or the toolkit's old tool) with linked toolkit stairs at the same places.
+ * Each old Region is deleted only once its replacement exists, so a failure
+ * leaves the old stair working.
+ *
+ * @param {Scene} scene
+ * @param {(regions:object[], levelIdsAsc:string[]) => {stairwells:object[], skipped:number}} toStairwells
+ *   Reads Regions as stairwells (scene-export.js `stairwellsFromRegions`).
+ * @param {{label?:string}} [opts]
+ * @returns {Promise<{converted:number, failed:number, skipped:number}>}
+ */
+export async function convertLegacyStairs(scene, toStairwells, { label = "Stairs" } = {}) {
+  if (!requireGM()) return { converted: 0, failed: 0, skipped: 0 };
+  const legacy = getScenePortals(scene, { includeLegacy: true }).filter((e) => e.legacy).map((e) => e.region);
+  const levelIds = getSceneLevels(scene).map((l) => l._id);
+  let converted = 0, failed = 0, skipped = 0;
+  for (const region of legacy) {
+    const src = typeof region.toObject === "function" ? region.toObject() : region;
+    const { stairwells, skipped: s } = toStairwells([{ ...src, levels: regionLevelIds(region) }], levelIds);
+    skipped += s;
+    if (!stairwells.length) continue;
+    let made;
+    try { made = await createStairwells(scene, stairwells, { label: src.name || label }); }
+    catch (err) { console.warn("[DA Toolkit] a stair could not be replaced:", err); failed++; continue; }
+    if (made.created) {
+      try { await scene.deleteEmbeddedDocuments("Region", [region.id]); converted++; }
+      catch (err) { console.warn("[DA Toolkit] the old stair could not be removed:", err); failed++; }
+    } else failed++;
+  }
+  return { converted, failed, skipped };
+}
