@@ -1,3 +1,24 @@
+# 0.7.0
+
+## [Added]
+- **Dungeon Alchemist's one-file Foundry V14 export.** Drop its single `.json`
+  on the map (or the folder holding it), or browse to it in the import window
+  and press **Save pictures**. The floor pictures inside it are saved as files
+  in the world first, so players don't download them inside the scene each time
+  they join; then the import window lists the floors as usual. Dungeon
+  Alchemist's floors, walls, open doors, lights and "every floor below shows"
+  are kept, and each of its stairs becomes a stair the Level Manager can edit,
+  with labels for players.
+- **Level Manager: save pictures stored inside a scene as files.** A scene
+  brought in with Foundry's own Import Data shows a note on the Floors tab with
+  **Save as files**.
+- **Stairs tab: Adopt all.** Replaces every stair not adopted yet with one the
+  Level Manager can edit, at the same place and on the same floors.
+
+## [Changed]
+- Stairs not adopted yet are now labelled "not adopted yet" rather than "made
+  with the old tool", since Foundry's Import Data makes them too.
+
 # 0.6.0
 
 The first published release since 0.5.3. Everything below reached main after

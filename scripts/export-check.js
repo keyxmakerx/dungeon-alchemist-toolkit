@@ -61,3 +61,45 @@ export function seeThroughShare(rgba) {
  * border are an export artifact, not an opening to the floor below.
  */
 export const SEE_THROUGH_MIN = 0.01;
+
+/** Keys of the one-file scene export the importer reads, or knows it can skip. */
+export const KNOWN_SCENE_KEYS = new Set([
+  "name", "width", "height", "grid", "environment", "shiftX", "shiftY", "padding",
+  "levels", "lights", "walls", "regions", "initialLevel", "_stats"
+]);
+export const KNOWN_SCENE_LEVEL_KEYS = new Set(["name", "_id", "elevation", "visibility", "background"]);
+export const KNOWN_SCENE_WALL_KEYS = new Set(["levels", "c", "move", "light", "sound", "sight", "door", "ds"]);
+export const KNOWN_SCENE_LIGHT_KEYS = new Set(["levels", "x", "y", "elevation", "config"]);
+export const KNOWN_SCENE_REGION_KEYS = new Set(["_id", "name", "color", "shapes", "elevation", "levels", "behaviors"]);
+
+/**
+ * Data in a one-file scene export that the importer doesn't bring across, the
+ * same way `unknownExportKeys` reports it for the per-floor export: unknown
+ * keys, a stair behavior other than a floor change, and a grid shift.
+ *
+ * @param {object} doc  The parsed scene export.
+ * @returns {string[]}  Sorted, unique, e.g. ["scene.tiles", "behavior.teleportToken"].
+ */
+export function unknownSceneKeys(doc) {
+  const out = new Set();
+  if (!doc || typeof doc !== "object" || Array.isArray(doc)) return [];
+  const scan = (obj, known, prefix) => {
+    if (!obj || typeof obj !== "object" || Array.isArray(obj)) return;
+    for (const k of Object.keys(obj)) if (!known.has(k)) out.add(`${prefix}.${k}`);
+  };
+  scan(doc, KNOWN_SCENE_KEYS, "scene");
+  for (const k of ["shiftX", "shiftY"]) if (Number.isFinite(doc[k]) && doc[k] !== 0) out.add(`scene.${k}`);
+  const each = (list, known, prefix) => { if (Array.isArray(list)) for (const o of list) scan(o, known, prefix); };
+  each(doc.levels, KNOWN_SCENE_LEVEL_KEYS, "level");
+  each(doc.walls, KNOWN_SCENE_WALL_KEYS, "wall");
+  each(doc.lights, KNOWN_SCENE_LIGHT_KEYS, "light");
+  each(doc.regions, KNOWN_SCENE_REGION_KEYS, "region");
+  if (Array.isArray(doc.regions)) {
+    for (const r of doc.regions) {
+      for (const b of Array.isArray(r?.behaviors) ? r.behaviors : []) {
+        if (b?.type && b.type !== "changeLevel") out.add(`behavior.${b.type}`);
+      }
+    }
+  }
+  return [...out].sort();
+}

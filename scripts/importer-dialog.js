@@ -9,8 +9,12 @@
  */
 
 import { importFolder, collectFloorPairs } from "./da-importer.js";
+import { importSceneExport } from "./scene-import.js";
+import { readHead, unpackSceneExport } from "./scene-unpack.js";
+import { isSceneExportHead, headHasEmbeddedPictures, readSceneExport, stairwellsFromRegions } from "./scene-export.js";
+import { exportKind } from "./drop-files.js";
 import { buildThumb as _buildThumbEl } from "./floor-rows.js";
-import { isRoofName, mapName } from "./floor-grouping.js";
+import { isRoofName, mapName, safeDecode } from "./floor-grouping.js";
 import { floorKind, floorRange } from "./floor-naming.js";
 import { FLOOR_HEIGHT, MODULE_ID, SETTING_IMPORTER_DEFAULTS, MEDIA_SIZE_WARN_BYTES } from "./constants.js";
 import { requireGM, t } from "./util.js";
@@ -21,6 +25,14 @@ const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 function floorsWord(count) {
   return t(count === 1 ? "DAT.Common.FloorOne" : "DAT.Common.FloorMany", { count });
 }
+
+/** "1 stair" or "31 stairs". */
+function stairsWord(count) {
+  return t(count === 1 ? "DAT.Common.StairOne" : "DAT.Common.StairMany", { count });
+}
+
+/** A file's own name from its URL. */
+const fileNameOf = (url) => safeDecode(String(url).split("/").pop());
 
 export class DAImporterDialog extends HandlebarsApplicationMixin(ApplicationV2) {
   /** @type {{uid:string, stem:string, index:number, json:string, media:string}[]} Floors found, bottom-first. */
@@ -65,6 +77,15 @@ export class DAImporterDialog extends HandlebarsApplicationMixin(ApplicationV2) 
   _browserOpen = true;
   /** Files copied in by a folder drop; 0 when the folder was browsed to. */
   _copied = 0;
+  /**
+   * The folder holds Dungeon Alchemist's one-file Foundry V14 export instead of
+   * floor pairs; null otherwise. `embedded` means its pictures are still inside
+   * it and must be saved as files before anything else.
+   * @type {null|{url:string, file:string, name:string, embedded:boolean, mb:number|null, stairs:number}}
+   */
+  _sceneExport = null;
+  /** Floor pictures just saved from such an export, shown while that folder is open. */
+  _savedAt = null;
 
   static DEFAULT_OPTIONS = {
     id: "da-importer",
@@ -99,20 +120,22 @@ export class DAImporterDialog extends HandlebarsApplicationMixin(ApplicationV2) 
   get title() {
     const n = this._floorPairs.length;
     if (!n) return t("DAT.Importer.Title");
-    return t("DAT.Importer.TitleFound", { name: mapName(this._floorPairs, this._cwd) || t("DAT.Importer.Title"), floors: floorsWord(n) });
+    const name = this._sceneExport?.name || mapName(this._floorPairs, this._cwd) || t("DAT.Importer.Title");
+    return t("DAT.Importer.TitleFound", { name, floors: floorsWord(n) });
   }
 
   /**
    * Point the window at a folder. Used by the folder drop, which has just
    * copied the export into the world.
    *
-   * @param {{source?:string, path?:string, copied?:number}} opts
+   * @param {{source?:string, path?:string, copied?:number, saved?:number}} opts
    */
-  startAt({ source = "data", path = "", copied = 0 } = {}) {
+  startAt({ source = "data", path = "", copied = 0, saved = 0 } = {}) {
     this._source = source;
     this._bucket = "";
     this._cwd = path;
     this._copied = copied;
+    this._savedAt = saved ? { path, count: saved } : null;
     if (this.rendered) {
       this._syncSourceSelect();
       this._browseTo(path);
@@ -176,20 +199,29 @@ export class DAImporterDialog extends HandlebarsApplicationMixin(ApplicationV2) 
     this._dirs = (listing.dirs ?? []).slice().sort((a, b) => a.localeCompare(b));
 
     this._floorPairs = collectFloorPairs(listing.files ?? []);
+    this._sceneExport = null;
+    let startLevelId = null;
+    if (!this._floorPairs.length) {
+      const found = await this._readSceneExport(listing.files ?? [], gen);
+      if (gen !== this._browseGen) return;
+      if (found) { this._floorPairs = found.pairs; startLevelId = found.startLevelId; }
+    }
     // A new folder: each floor gets a uid that edits and order follow, and
     // everything typed for the old folder is dropped.
     for (const p of this._floorPairs) p.uid = foundry.utils.randomID();
     this._levelState = new Map();
-    // Street level starts on the lowest floor, so a map with no cellar needs no click.
-    this._groundUid = this._floorPairs[0]?.uid ?? null;
+    // Street level starts on the lowest floor, so a map with no cellar needs no
+    // click; a scene export starts on its own start floor, which is its ground.
+    const startPair = startLevelId ? this._floorPairs.find((p) => p.levelId === startLevelId) : null;
+    this._groundUid = (startPair ?? this._floorPairs[0])?.uid ?? null;
     this._initialLevelUid = this._groundUid;
     this._startPicked = false;
     this._mediaSizes = new Map();
-    this._browserOpen = this._floorPairs.length === 0;
+    this._browserOpen = this._floorPairs.length === 0 && !this._sceneExport;
 
     // A file named "roof" is set to show only from the floor under it. That is a
     // guess, changeable under Advanced, so it is said out loud.
-    const roofs = this._floorPairs.filter((p, i) => i > 0 && isRoofName(p.stem));
+    const roofs = this._sceneExport ? [] : this._floorPairs.filter((p, i) => i > 0 && isRoofName(p.stem));
     if (roofs.length) {
       ui.notifications.info(t("DAT.Importer.RoofDetected", { count: roofs.length, names: roofs.map((p) => p.stem).join(", ") }));
     }
@@ -197,6 +229,60 @@ export class DAImporterDialog extends HandlebarsApplicationMixin(ApplicationV2) 
     this._renderBrowser();
     this._populateLevelsTab();
     this._probeMediaSizes(this._source);
+  }
+
+  /**
+   * Look for Dungeon Alchemist's one-file export in a folder with no floor
+   * pairs. Only the start of the file is read to tell what it is. One whose
+   * pictures are still inside it is only noted, since reading it whole means
+   * tens of MB; it is saved as files when the GM presses Save pictures. One
+   * already saved is read whole (it is small) and its floors become the rows.
+   *
+   * @param {string[]} files
+   * @param {number} gen  The browse this belongs to.
+   * @returns {Promise<{pairs:object[], startLevelId:string|null}|null>}
+   */
+  async _readSceneExport(files, gen) {
+    if (exportKind(files) !== "scene") return null;
+    const url = files.find((f) => /\.json$/i.test(String(f).split(/[?#]/)[0]));
+    const head = await readHead(url);
+    if (gen !== this._browseGen || !isSceneExportHead(head)) return null;
+    const file = fileNameOf(url);
+    if (headHasEmbeddedPictures(head)) {
+      this._sceneExport = { url, file, name: file.replace(/\.json$/i, ""), embedded: true, mb: await this._sizeInMb(url), stairs: 0 };
+      return { pairs: [], startLevelId: null };
+    }
+    let read;
+    try {
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      read = readSceneExport(await res.json());
+    } catch (err) {
+      ui.notifications?.warn?.(t("DAT.Importer.SceneUnreadable", { file, error: err.message }));
+      return null;
+    }
+    if (!read.levels.length) return null;
+    const stairs = stairwellsFromRegions(read.regions, read.levels.map((l) => l._id)).stairwells.length;
+    // The quick check reads only the file's start; a later floor can still
+    // hold its picture, and then Save pictures must be offered, not Import.
+    if (read.levels.some((l) => isEmbedded(l.src))) {
+      this._sceneExport = { url, file, name: read.name, embedded: true, mb: await this._sizeInMb(url), stairs };
+      return { pairs: [], startLevelId: null };
+    }
+    this._sceneExport = { url, file, name: read.name, embedded: false, mb: null, stairs };
+    const pairs = read.levels.map((l, i) => ({ stem: l.name, index: i, canonical: false, seq: i, json: url, media: l.src ?? "", levelId: l._id }));
+    return { pairs, startLevelId: read.initialLevelId };
+  }
+
+  /** A file's size in MB from a HEAD request, or null when it isn't said. */
+  async _sizeInMb(url) {
+    try {
+      const res = await fetch(url, { method: "HEAD", credentials: "omit", cache: "no-store" });
+      const len = res.ok ? parseInt(res.headers.get("content-length") ?? "", 10) : NaN;
+      return Number.isFinite(len) ? Math.max(1, Math.round(len / (1024 * 1024))) : null;
+    } catch (_) {
+      return null;
+    }
   }
 
   /**
@@ -241,27 +327,50 @@ export class DAImporterDialog extends HandlebarsApplicationMixin(ApplicationV2) 
       }
     }
 
+    const scene = this._sceneExport;
     const status = this.element.querySelector(".da-browse-status");
     if (status) {
-      status.textContent = n ? t("DAT.Importer.Found", { floors: floorsWord(n) }) : t("DAT.Importer.NoneHere");
-      status.classList.toggle("da-browse-status--found", n > 0);
+      if (scene?.embedded) {
+        status.textContent = scene.mb
+          ? t("DAT.Importer.FoundScene", { file: scene.file, mb: scene.mb })
+          : t("DAT.Importer.FoundSceneNoSize", { file: scene.file });
+      } else if (scene) {
+        status.textContent = t("DAT.Importer.FoundStairs", { floors: floorsWord(n), stairs: stairsWord(scene.stairs) });
+      } else {
+        status.textContent = n ? t("DAT.Importer.Found", { floors: floorsWord(n) }) : t("DAT.Importer.NoneHere");
+      }
+      status.classList.toggle("da-browse-status--found", n > 0 || !!scene);
     }
     const copied = this.element.querySelector(".da-import-copied");
     if (copied) {
-      copied.hidden = !(this._copied && n);
-      copied.textContent = this._copied ? t("DAT.Importer.Copied", { count: this._copied }) : "";
+      const saved = this._savedAt && this._savedAt.path === this._cwd ? this._savedAt.count : 0;
+      copied.hidden = !((this._copied || saved) && n);
+      copied.textContent = saved ? t("DAT.Importer.Saved", { count: saved })
+        : this._copied ? t("DAT.Importer.Copied", { count: this._copied }) : "";
     }
-    // Dropped files are already in the world, so there is nothing to copy.
+    // Dropped or saved files are already in the world, so there is nothing to copy.
     const copyGroup = this.element.querySelector(".da-copy-group");
-    if (copyGroup) copyGroup.hidden = !!this._copied;
+    if (copyGroup) copyGroup.hidden = !!this._copied || !!scene;
+    // A scene export already shows the floors below through each floor, so the
+    // Roof choice and its help don't apply.
+    this.element.querySelector(".da-levels-list")?.classList.toggle("da-levels--scene", !!scene);
+    const roofHelp = this.element.querySelector(".da-adv-help-roof");
+    if (roofHelp) roofHelp.hidden = !!scene;
+    const tip = this.element.querySelector(".da-import-tip");
+    if (tip) tip.textContent = t(scene ? "DAT.Importer.StreetTipScene" : "DAT.Importer.StreetTip");
 
     const floorsBlock = this.element.querySelector(".da-import-floors");
     if (floorsBlock) floorsBlock.hidden = n === 0;
 
+    // Until a scene export's pictures are saved as files, the one thing to do is save them.
+    const mustSave = !!scene?.embedded;
     const importBtn = this.element.querySelector('[data-action="import"]');
-    if (importBtn) importBtn.disabled = n === 0 || this._importing;
+    if (importBtn) importBtn.disabled = (n === 0 && !mustSave) || this._importing;
     const importLabel = this.element.querySelector(".da-import-btn-label");
-    if (importLabel) importLabel.textContent = n ? t("DAT.Importer.ImportN", { floors: floorsWord(n) }) : t("DAT.Importer.ImportBtn");
+    if (importLabel) {
+      importLabel.textContent = mustSave ? t(this._importing ? "DAT.Importer.Saving" : "DAT.Importer.SaveBtn")
+        : n ? t("DAT.Importer.ImportN", { floors: floorsWord(n) }) : t("DAT.Importer.ImportBtn");
+    }
 
     try { if (this.window?.title) this.window.title.textContent = this.title; } catch (_) { /* keep the old title */ }
   }
@@ -461,6 +570,7 @@ export class DAImporterDialog extends HandlebarsApplicationMixin(ApplicationV2) 
 
     const oversize = [];
     await Promise.all(this._floorPairs.map(async (pair) => {
+      if (!pair.media) return;   // a floor whose picture couldn't be saved
       try {
         const res = await fetch(pair.media, { method: "HEAD", credentials: "omit", cache: "no-store", signal: controller.signal });
         const len = res.ok ? res.headers.get("content-length") : null;
@@ -596,7 +706,7 @@ export class DAImporterDialog extends HandlebarsApplicationMixin(ApplicationV2) 
     // are named, so a wrong or partial folder is obvious.
     const orphanEl = this.element?.querySelector(".da-import-orphans");
     if (orphanEl) {
-      const orphans = Array.isArray(this._floorPairs.orphans) ? this._floorPairs.orphans : [];
+      const orphans = !this._sceneExport && Array.isArray(this._floorPairs.orphans) ? this._floorPairs.orphans : [];
       orphanEl.hidden = orphans.length === 0;
       orphanEl.textContent = orphans.length
         ? t("DAT.Importer.OrphanList", { count: orphans.length, names: orphans.join("; ") })
@@ -625,7 +735,7 @@ export class DAImporterDialog extends HandlebarsApplicationMixin(ApplicationV2) 
       { label: t("DAT.Importer.ColBottom"), cls: "da-adv-col" },
       { label: t("DAT.Importer.ColTop"), cls: "da-adv-col" },
       { label: t("DAT.Importer.ColStreet") },
-      { label: t("DAT.Importer.ColRoof"), cls: "da-adv-col" },
+      { label: t("DAT.Importer.ColRoof"), cls: "da-adv-col da-roof-col" },
       { label: t("DAT.Importer.ColStart"), cls: "da-adv-col" }
     ];
     for (const col of headerCols) {
@@ -772,7 +882,7 @@ export class DAImporterDialog extends HandlebarsApplicationMixin(ApplicationV2) 
       });
       streetCell.appendChild(street);
 
-      const roofCell = pick("da-adv-col");
+      const roofCell = pick("da-adv-col da-roof-col");
       const roofCheckbox = document.createElement("input");
       roofCheckbox.type = "checkbox";
       roofCheckbox.name = `levelIsRoof[${i}]`;
@@ -815,6 +925,34 @@ export class DAImporterDialog extends HandlebarsApplicationMixin(ApplicationV2) 
     return super._onClose(options);
   }
 
+  /**
+   * Save the pictures of the scene export being shown as files in the world,
+   * then show the folder they were saved to, whose floors can be imported.
+   */
+  async _savePictures() {
+    const scene = this._sceneExport;
+    if (!scene?.embedded || this._importing) return;
+    this._importing = true;
+    this._renderBrowser();
+    let result = null;
+    try {
+      result = await unpackSceneExport({ url: scene.url, fallbackName: scene.name });
+    } catch (err) {
+      ui.notifications.error(t("DAT.Unpack.ReadFailed", { error: err.message }));
+      console.error(err);
+    } finally {
+      this._importing = false;
+      this._renderBrowser();
+    }
+    if (!result) return;
+    this._source = "data";
+    this._bucket = "";
+    this._copied = 0;
+    this._savedAt = { path: result.folder, count: result.saved };
+    this._syncSourceSelect();
+    await this._browseTo(result.folder);
+  }
+
   static async #onImport(_event, _target) {
     if (!requireGM(t("DAT.Importer.GMOnly"))) return;
     if (this._importing) return;
@@ -822,6 +960,7 @@ export class DAImporterDialog extends HandlebarsApplicationMixin(ApplicationV2) 
     // found" is the test for being ready, not "there is a folder path".
     const folder = this._cwd ?? "";
     const source = this._source || "data";
+    if (this._sceneExport?.embedded) { await this._savePictures(); return; }
     if (!this._floorPairs.length) {
       ui.notifications.warn(t("DAT.Importer.NoFolder"));
       return;
@@ -870,7 +1009,15 @@ export class DAImporterDialog extends HandlebarsApplicationMixin(ApplicationV2) 
     this._importing = true;
     this._renderBrowser();
     try {
-      scene = await importFolder({ source, path: folder, bucket: this._bucket, pairs, backgroundColor, gridAlpha, copyImages, doorTexture, doorSound, levelOverrides, initialLevelIndex });
+      scene = this._sceneExport
+        ? await importSceneExport({
+          jsonUrl: this._sceneExport.url,
+          levelOrder: pairs.map((p) => p.levelId),
+          levelOverrides,
+          initialLevelId: pairs[initialLevelIndex]?.levelId ?? null,
+          backgroundColor, gridAlpha, doorTexture, doorSound
+        })
+        : await importFolder({ source, path: folder, bucket: this._bucket, pairs, backgroundColor, gridAlpha, copyImages, doorTexture, doorSound, levelOverrides, initialLevelIndex });
     } catch (err) {
       ui.notifications.error(t("DAT.Importer.ImportFailed", { error: err.message }));
       console.error(err);

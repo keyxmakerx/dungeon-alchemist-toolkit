@@ -8,7 +8,7 @@
  */
 
 import { readFileSync, readdirSync } from "node:fs";
-import { unknownExportKeys, seeThroughShare, SEE_THROUGH_MIN } from "../scripts/export-check.js";
+import { unknownExportKeys, unknownSceneKeys, seeThroughShare, SEE_THROUGH_MIN } from "../scripts/export-check.js";
 
 let passed = 0, failed = 0;
 function check(label, cond, detail = "") {
@@ -47,6 +47,19 @@ console.log("B: how see-through a picture is");
   check("empty data is 0", seeThroughShare([]) === 0 && seeThroughShare(undefined) === 0);
   check("a stray clear pixel in a big picture stays under the threshold",
     seeThroughShare(px(0, ...new Array(199).fill(255))) < SEE_THROUGH_MIN);
+}
+
+console.log("C: the one-file scene export");
+{
+  const scene = JSON.parse(readFileSync(new URL("./fixtures/lions-gate-trimmed.json", import.meta.url), "utf8"));
+  check("Lions Gate has nothing the importer misses", unknownSceneKeys(scene).length === 0, JSON.stringify(unknownSceneKeys(scene)));
+  const more = structuredClone(scene);
+  more.tiles = [];
+  more.walls[0].threshold = {};
+  more.regions[0].behaviors.push({ type: "teleportToken" });
+  more.shiftX = 3;
+  check("new data is named", JSON.stringify(unknownSceneKeys(more)) === JSON.stringify(["behavior.teleportToken", "scene.shiftX", "scene.tiles", "wall.threshold"]), JSON.stringify(unknownSceneKeys(more)));
+  check("not an object gives none", unknownSceneKeys(null).length === 0 && unknownSceneKeys([]).length === 0);
 }
 
 console.log(`\n${failed ? "FAILED" : "ALL PASS"}: ${passed} passed, ${failed} failed`);

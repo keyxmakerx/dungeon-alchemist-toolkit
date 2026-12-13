@@ -243,6 +243,12 @@ button.da-slab.is-ground { border-bottom: 3px solid color-mix(in srgb, currentCo
 }
 .da-levels-list:not(.da-levels--advanced) .da-adv-col,
 .da-levels--advanced .da-basic-col { display: none; }
+/* A scene export already shows the floors below, so the Roof column goes and the grid closes up. */
+.da-levels--scene .da-roof-col { display: none; }
+.da-levels--advanced.da-levels--scene .da-levels-header,
+.da-levels--advanced.da-levels--scene .da-level-row {
+  grid-template-columns: 1.5rem 2.5rem minmax(0, 1fr) 4rem 4rem 5.5rem 2.6rem;
+}
 .da-levels-header {
   font-size: var(--font-size-12, 12px); font-weight: 700;
   color: color-mix(in srgb, currentColor 70%, transparent);

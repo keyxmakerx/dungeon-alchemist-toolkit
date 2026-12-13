@@ -16,7 +16,7 @@ The module reads all pairs in a folder, parses each JSON for walls, doors and li
 
 ## Requirements
 
-- One map per export folder: the importer pairs every image/video with a sibling `.json` by filename stem. It warns if a folder holds more than one map.
+- One map per export folder: the importer pairs every image/video with a sibling `.json` by filename stem. It warns if a folder holds more than one map. Dungeon Alchemist's one-file **Foundry V14** export is a single `.json` on its own (see below).
 - Foundry VTT v14 or later (native Levels).
 - Video floors: keep maps under Foundry's recommended ~30 fps and ~50 MB. A placed video map may need one click on the canvas before it plays (Foundry behavior).
 
@@ -29,6 +29,8 @@ Three ways in, GM only:
 - **Drop the folder on Foundry.** Drag the folder Dungeon Alchemist exported from your desktop onto the Foundry window. The files are copied into `worlds/<your-world>/da-imported/<map-name>/` and the import window opens on them. Only a folder, or loose files that pair up into floors, is taken; any other drop is left to Foundry. Switch it off with the *Import by dropping a folder* client setting.
 - **The Scenes list.** The **Dungeon Alchemist** button at the top of the Scenes sidebar opens the import window, where you browse to a folder already in Foundry's files (or use Foundry's file picker, which also reaches an S3 bucket).
 - `DA.Importer()`.
+
+You can also drop the single `.json` from Dungeon Alchemist's **Foundry V14** export onto the map, or the folder holding it. That export carries its floor pictures inside the file, so they are first saved as files in `worlds/<your-world>/da-imported/<map-name>/` (players then load them like any other map, instead of downloading them inside the scene each time they join), and the import window opens on them. Browsing to the file in the import window does the same when you press **Save pictures**. Dungeon Alchemist's floors, walls, open doors, lights and "every floor below shows" are kept; each of its stairs becomes a toolkit stair with labels for players. Street level starts on Dungeon Alchemist's start floor, and the Roof column and copy option don't apply. A `.json` dropped on a window or the sidebar is left to Foundry.
 
 The import window is one screen:
 
@@ -44,8 +46,8 @@ After the import the new scene opens with the Level Manager beside it, showing a
 
 The toolkit's home window, GM only. Open it from the toolbar button in the Token controls (switch it off with the *Toolbar button* client setting), from **Floors and stairs** in a scene's right-click menu in the Scenes sidebar, from Module Settings, or with `DA.open()`. It follows the scene you are viewing; opened from a scene's menu it stays on that scene. Every change saves as you make it.
 
-- **Floors** tab: the building from the side. Each floor is a slab, top floor first; each stair is a bar beside the floors it joins (green stairs, blue teleport, red trap, dashed for one made with the old tool). A floor that cannot be reached from the start floor says *No way up yet* or *No way down yet*. Click a floor to view it; below the picture you can rename it, replace its image, remove it, set its height, make it the start floor, move it up or down, and add stairs on it. **Add a floor** and a shortcut to **Foundry's Levels tab** (what each floor shows of the others) are at the bottom.
-- **Stairs** tab: every stair, teleport and trap in the scene, with **Go to**, **Edit**, **Add a floor** and **Delete**. Areas made with the old region tool are listed here too, marked *made with the old tool*, with **Adopt**.
+- **Floors** tab: the building from the side. Each floor is a slab, top floor first; each stair is a bar beside the floors it joins (green stairs, blue teleport, red trap, dashed for one made with the old tool). A floor that cannot be reached from the start floor says *No way up yet* or *No way down yet*. Click a floor to view it; below the picture you can rename it, replace its image, remove it, set its height, make it the start floor, move it up or down, and add stairs on it. **Add a floor** and a shortcut to **Foundry's Levels tab** (what each floor shows of the others) are at the bottom. A scene whose floor pictures are stored inside it (Foundry's own Import Data of the Foundry V14 export) shows a note with **Save as files**.
+- **Stairs** tab: every stair, teleport and trap in the scene, with **Go to**, **Edit**, **Add a floor** and **Delete**. Floor-change areas made with the old region tool or brought in with Foundry's own Import Data are listed here too, marked *not adopted yet*, with **Adopt**; with two or more, **Adopt all** replaces each with a stair the Level Manager can edit, at the same place and on the same floors.
 
 ### Stairs (`DA.AddStairs()`)
 

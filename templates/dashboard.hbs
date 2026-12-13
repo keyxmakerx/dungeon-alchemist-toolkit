@@ -10,6 +10,9 @@
   {{/unless}}
 
   {{#if isFloors}}
+  {{#if embeddedNote}}
+  <p class="da-note da-muted">{{embeddedNote}} <button type="button" class="da-quiet" data-action="savePictures">{{localize "DAT.Dash.SaveAsFiles"}}</button></p>
+  {{/if}}
   {{#if todo}}
   <section class="da-todo" aria-labelledby="da-todo-hd">
     <h3 class="da-hd" id="da-todo-hd">{{localize "DAT.Todo.Title"}}</h3>
@@ -87,6 +90,9 @@
   {{#if isStairs}}
   <div class="da-row">
     <h3 class="da-hd da-grow">{{localize "DAT.Dash.AllStairsHd"}}</h3>
+    {{#if adoptAll}}
+    <button type="button" class="da-quiet" data-action="adoptAll" data-tooltip="{{localize "DAT.Dash.AdoptAllHint"}}">{{adoptAll}}</button>
+    {{/if}}
     <button type="button" class="da-primary" data-action="addStairs">{{localize "DAT.Dash.AddStairs"}}</button>
   </div>
   {{#if links.length}}

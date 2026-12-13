@@ -7,7 +7,7 @@
  *   Run:  node test/drop-files.test.mjs
  */
 
-import { looksLikeExportDrag, exportFileNames, safeFolderName } from "../scripts/drop-files.js";
+import { looksLikeExportDrag, exportFileNames, exportKind, safeFolderName } from "../scripts/drop-files.js";
 
 let passed = 0, failed = 0;
 function check(label, cond, detail = "") {
@@ -23,7 +23,9 @@ console.log("A: a drag in the air");
   check("a video together with a json file", looksLikeExportDrag([file("video/webm"), file("application/json")]) === true);
   check("one picture, for a tile, is left alone", looksLikeExportDrag([file("image/png")]) === false);
   check("several pictures are left alone", looksLikeExportDrag([file("image/png"), file("image/webp")]) === false);
-  check("a json file on its own is left alone", looksLikeExportDrag([file("application/json")]) === false);
+  check("one json file on its own may be the Foundry V14 export", looksLikeExportDrag([file("application/json")]) === true);
+  check("two json files on their own are left alone", looksLikeExportDrag([file("application/json"), file("application/json")]) === false);
+  check("a lone text file is left alone", looksLikeExportDrag([file("text/plain")]) === false);
   check("a PDF is left alone", looksLikeExportDrag([file("application/pdf")]) === false);
   check("dragged text is left alone", looksLikeExportDrag([{ kind: "string", type: "text/plain" }]) === false);
   check("a token dragged inside Foundry is left alone", looksLikeExportDrag([{ kind: "string", type: "" }]) === false);
@@ -48,6 +50,16 @@ console.log("C: a safe folder name");
   check("runs of spaces become one", safeFolderName("Inn   by  the Lake") === "Inn by the Lake");
   check("an empty name gets a default", safeFolderName("") === "Dungeon Alchemist map" && safeFolderName(null) === "Dungeon Alchemist map");
   check("a name of only dots gets a default", safeFolderName("...") === "Dungeon Alchemist map");
+}
+
+console.log("D: which kind of export");
+{
+  check("a picture with its json is floors", exportKind(["a_00.jpg", "a_00.json"]) === "floors");
+  check("floors win over a stray json", exportKind(["a_00.jpg", "a_00.json", "notes.json"]) === "floors");
+  check("one json alone is a scene", exportKind(["Lions Gate.json"]) === "scene");
+  check("saved pictures beside their scene file is a scene", exportKind(["layer-00.webp", "layer-01.webp", "lions-gate-scene.json"]) === "scene");
+  check("two json files are neither", exportKind(["a.json", "b.json"]) === null);
+  check("pictures only are neither", exportKind(["a.png"]) === null && exportKind([]) === null && exportKind(undefined) === null);
 }
 
 console.log(`\n${passed} passed, ${failed} failed`);

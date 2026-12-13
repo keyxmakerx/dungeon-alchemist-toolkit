@@ -3,16 +3,22 @@
  * window. The files are copied into the world and the import window opens on
  * them, so nothing has to be put into Foundry's files by hand first.
  *
- * It only claims a drop that holds a folder, or loose files that pair up into
- * floors. Any other drop (a picture for a tile, a file for Foundry's own file
- * picker) is left exactly as it was. GM only, and it can be switched off in
- * Module Settings.
+ * It only claims a drop that holds a folder, loose files that pair up into
+ * floors, or the one .json of the Foundry V14 export dropped on the map. Any
+ * other drop (a picture for a tile, a file for Foundry's own file picker, a
+ * .json dropped on a window) is left exactly as it was. GM only, and it can be
+ * switched off in Module Settings.
+ *
+ * The one-file export carries its floor pictures inside it, so those are saved
+ * as files first (scene-unpack.js) and the window opens on the saved folder.
  */
 
 import { MODULE_ID } from "./constants.js";
 import { ensureUniqueSubfolder } from "./da-importer.js";
 import { MEDIA_EXTS, mapName, collectFloorPairs } from "./floor-grouping.js";
-import { looksLikeExportDrag, exportFileNames, safeFolderName } from "./drop-files.js";
+import { looksLikeExportDrag, exportFileNames, exportKind, safeFolderName } from "./drop-files.js";
+import { HEAD_BYTES, isSceneExportHead } from "./scene-export.js";
+import { unpackSceneExport } from "./scene-unpack.js";
 import { t } from "./util.js";
 
 let zone = null;
@@ -28,6 +34,21 @@ function enabled() {
 function overFilePicker(event) {
   return !!event.target?.closest?.(".filepicker, #file-picker, .file-picker");
 }
+
+/**
+ * A lone .json is only taken over the map: dropped on a window, the sidebar or
+ * a control it may be meant for that (a journal, an import field), so it is
+ * left alone there.
+ */
+function overFoundryUi(event) {
+  return !!event.target?.closest?.(".application, .app, .window-app, #sidebar, #hotbar, #players, #scene-controls, #navigation, #controls, #ui-right");
+}
+
+/** Whether a drag in the air is one .json file and nothing else. */
+const isLoneJsonDrag = (items) => {
+  const files = items.filter((i) => i.kind === "file");
+  return files.length === 1 && /json/i.test(files[0].type);
+};
 
 function showZone() {
   if (!zone) {
@@ -73,31 +94,62 @@ const isExportFile = (name) => {
 };
 
 /**
- * Find the floors in what was dropped: the first folder that holds any, else
- * the loose files.
+ * Find the export in what was dropped: the first folder that holds floors or
+ * the one-file export, else the loose files.
  *
  * @param {FileSystemDirectoryEntry[]} dirs
  * @param {File[]} loose
- * @returns {Promise<{name:string, files:File[]}|null>}
+ * @returns {Promise<{kind:"floors", name:string, files:File[]}|{kind:"scene", name:string, file:File}|null>}
  */
 async function findExport(dirs, loose) {
   for (const dir of dirs) {
     const entries = (await readFolder(dir)).filter((e) => e.isFile && isExportFile(e.name));
+    const kind = exportKind(entries.map((e) => e.name));
+    if (kind === "scene") {
+      // A lone .json that isn't a scene must not stop the other folders being tried.
+      const entry = entries.find((e) => /\.json$/i.test(e.name));
+      const file = await fileOf(entry);
+      if (await isSceneFile(file)) return { kind, name: dir.name, file };
+      continue;
+    }
     const keep = new Set(exportFileNames(entries.map((e) => e.name)));
     if (!keep.size) continue;
     const files = await Promise.all(entries.filter((e) => keep.has(e.name)).map(fileOf));
-    return { name: dir.name, files };
+    return { kind: "floors", name: dir.name, files };
+  }
+  if (exportKind(loose.map((f) => f.name)) === "scene") {
+    const file = loose.find((f) => /\.json$/i.test(f.name));
+    return { kind: "scene", name: file.name.replace(/\.json$/i, ""), file };
   }
   const keep = new Set(exportFileNames(loose.map((f) => f.name)));
   if (!keep.size) return null;
   const files = loose.filter((f) => keep.has(f.name));
-  return { name: mapName(collectFloorPairs(files.map((f) => f.name))), files };
+  return { kind: "floors", name: mapName(collectFloorPairs(files.map((f) => f.name))), files };
+}
+
+/**
+ * The one-file export: check it really is a Dungeon Alchemist scene from its
+ * first few KB, save its pictures as files, and open the window on them.
+ *
+ * @param {{name:string, file:File}} found
+ */
+/** Whether a dropped .json starts like a Dungeon Alchemist scene. */
+async function isSceneFile(file) {
+  try { return isSceneExportHead(await file.slice(0, HEAD_BYTES).text()); } catch (_) { return false; }
+}
+
+async function importDroppedScene(found) {
+  if (!(await isSceneFile(found.file))) { ui.notifications?.info?.(t("DAT.Drop.NotScene")); return; }
+  const result = await unpackSceneExport({ file: found.file, fallbackName: found.name });
+  if (!result) return;
+  game.modules.get(MODULE_ID)?.api?.Importer?.({ source: "data", path: result.folder, saved: result.saved });
 }
 
 /** Copy the export into the world and open the import window on it. */
 async function importDropped(dirs, loose) {
   const found = await findExport(dirs, loose);
   if (!found) { ui.notifications?.warn?.(t("DAT.Drop.NoFloors")); return; }
+  if (found.kind === "scene") { await importDroppedScene(found); return; }
 
   const FilePicker = foundry.applications.apps?.FilePicker?.implementation;
   if (typeof FilePicker?.upload !== "function") { ui.notifications?.warn?.(t("DAT.Drop.NoUpload")); return; }
@@ -141,6 +193,7 @@ function onDragOver(event) {
   if (!enabled() || busy || overFilePicker(event)) return;
   const items = Array.from(event.dataTransfer?.items ?? []).map((i) => ({ kind: i.kind, type: i.type }));
   if (!looksLikeExportDrag(items)) return;
+  if (isLoneJsonDrag(items) && overFoundryUi(event)) return;
   // Without this the browser refuses the drop outside Foundry's own drop targets.
   event.preventDefault();
   showZone();
@@ -158,7 +211,9 @@ function onDrop(event) {
     .filter(Boolean);
   const dirs = entries.filter((e) => e.isDirectory);
   const loose = Array.from(dt.files ?? []).filter((f) => isExportFile(f.name));
-  if (!dirs.length && !exportFileNames(loose.map((f) => f.name)).length) return;   // not an export: not ours
+  const loneJson = !dirs.length && loose.length === 1 && dt.files.length === 1 && /\.json$/i.test(loose[0].name);
+  if (loneJson && overFoundryUi(event)) return;
+  if (!dirs.length && !loneJson && !exportFileNames(loose.map((f) => f.name)).length) return;   // not an export: not ours
 
   event.preventDefault();
   event.stopPropagation();
