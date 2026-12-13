@@ -1,4 +1,4 @@
-# Unreleased
+# 0.7.0
 
 ## [Added]
 - **Dungeon Alchemist's one-file Foundry V14 export.** Drop its single `.json`
