@@ -317,6 +317,7 @@ export function buildTeleportBehavior({ destinations, choice, revealed, message 
  * Replace a region's teleportToken behavior(s) with a single one pointing at
  * `targets` (or remove it if `targets` is empty). Replacing — rather than
  * appending — keeps re-linking/editing idempotent instead of stacking duplicates.
+ * Linking also removes a legacy `changeLevel` behavior; unlinking keeps it.
  * Roads use it too, with a destination on another scene.
  *
  * @param {RegionDocument} region
@@ -325,7 +326,11 @@ export function buildTeleportBehavior({ destinations, choice, revealed, message 
  */
 export async function replaceTeleportBehavior(region, targets, preset, message = "") {
   const behaviors = region.behaviors?.contents ?? Array.from(region.behaviors ?? []);
-  const stale = behaviors.filter((b) => b.type === "teleportToken").map((b) => b.id);
+  // An adopted legacy stair still carries "change level"; once it teleports too,
+  // a token would be moved twice, so the old behavior goes when a link is made.
+  const stale = behaviors
+    .filter((b) => b.type === "teleportToken" || (targets.length && b.type === "changeLevel"))
+    .map((b) => b.id);
   if (stale.length) await region.deleteEmbeddedDocuments("RegionBehavior", stale);
   if (targets.length) {
     await region.createEmbeddedDocuments("RegionBehavior", [
@@ -522,8 +527,8 @@ export async function deletePortalLink(scene, linkId) {
 /**
  * Adopt a legacy `changeLevel` region as a managed portal by stamping it with a
  * real portal flag (idempotent — a region that already has a flag is left as-is).
- * The region's `changeLevel` behavior is deliberately kept, so runtime transit
- * keeps working; only the manager's view of it changes.
+ * The region's `changeLevel` behavior is kept, so runtime transit keeps
+ * working, until the region joins a teleport link (replaceTeleportBehavior).
  * @param {Scene} scene
  * @param {string} linkId  A "legacy:<regionId>" synthetic id, or a bare region id.
  * @returns {Promise<string|null>}  The portal linkId now on the region.
