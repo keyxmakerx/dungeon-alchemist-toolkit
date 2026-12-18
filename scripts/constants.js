@@ -28,6 +28,14 @@ export const MEDIA_SIZE_WARN_BYTES = 50 * 1024 * 1024;
 export const PORTAL_FLAG = "portal";
 
 /**
+ * Flag key (under MODULE_ID) on each end of a road between two scenes (see
+ * `scripts/portal/road-flag.js` for its shape). Kept apart from PORTAL_FLAG so
+ * the stair list, the side view and the stair overlays never mistake a road
+ * for a stair on this scene.
+ */
+export const ROAD_FLAG = "road";
+
+/**
  * Client-scoped setting: this person has been told that the Stairs Manager
  * window is now the Level Manager's Stairs tab.
  */

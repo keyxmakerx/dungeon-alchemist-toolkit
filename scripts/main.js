@@ -6,6 +6,9 @@ import { registerDropImport } from "./drop-import.js";
 import { registerPortalOverlayHooks } from "./portal/portal-overlay.js";
 import { registerPlayerPortalHooks } from "./portal/portal-player-overlay.js";
 import { getPortalFlag, regionUuid, unlinkDeletedPortal } from "./portal/portal-core.js";
+import { startAddRoad } from "./portal/road-wizard.js";
+import { registerRoadOverlayHooks } from "./portal/road-overlay.js";
+import { registerRoadWatch } from "./portal/road-watch.js";
 import { MODULE_ID, SETTING_IMPORTER_DEFAULTS, SETTING_RETIRED_NOTE } from "./constants.js";
 import { requireGM, t } from "./util.js";
 import { unpackScenePicturesInPlace } from "./scene-unpack.js";
@@ -78,6 +81,8 @@ Hooks.once("init", () => {
       if (!requireGM()) return null;
       return unpackScenePicturesInPlace(sceneId ? game.scenes?.get(sceneId) : canvas?.scene);
     },
+    // A road from the scene on the canvas to another scene.
+    AddRoad: () => { if (!requireGM()) return null; return startAddRoad(canvas?.scene); },
     // Kept so old macros keep working.
     StairsManager: () => openRetired(),
     AddRegion: () => openRetired()
@@ -94,6 +99,10 @@ Hooks.once("init", () => {
   registerPortalOverlayHooks();
   // The players' labels for stairs their token can see and reach.
   registerPlayerPortalHooks();
+  // Road signs, the glow while a party gathers, and the waiting messages (everyone).
+  registerRoadOverlayHooks();
+  // The active GM moves gathered parties and keeps both ends of a road together.
+  registerRoadWatch();
 
   const manager = () => foundry.applications?.instances?.get("da-level-manager");
 

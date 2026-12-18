@@ -30,7 +30,9 @@ the `v`), which builds first and creates the release with its files. Never publi
   floor editing against a stand-in Scene (with Regions following a moved
   floor), re-wiring a stair link, reading the one-file Foundry V14 export
   (against a trimmed real export in `test/fixtures/`) and making its
-  stairwells, and spotting export data or see-through floors the importer
+  stairwells, roads between scenes (the road flag, who is waiting and when the
+  party travels, where arrivals stand, which message each person sees and the
+  glow's pace), and spotting export data or see-through floors the importer
   doesn't handle yet.
 - `assets/demo/` — sample Dungeon Alchemist export used in the README preview.
 
