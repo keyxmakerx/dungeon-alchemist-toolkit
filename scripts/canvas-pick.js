@@ -58,8 +58,10 @@ export function pickCanvasRectangle({ signal } = {}) {
       preview.endFill();
     };
 
-    /** @param {MouseEvent} event */
-    const onMouseDown = (event) => {
+    /** @param {PointerEvent} event */
+    // Foundry's map (PIXI) reads pointer events, which fire before mouse events,
+    // so stopping only mouse events would let the active tool act on the drag too.
+    const onPointerDown = (event) => {
       if (event.button !== 0) return;
       event.preventDefault();
       event.stopPropagation();
@@ -74,13 +76,13 @@ export function pickCanvasRectangle({ signal } = {}) {
       }
     };
 
-    const onMouseMove = () => {
+    const onPointerMove = () => {
       if (!startWorld) return;
       drawPreview(startWorld, canvas.mousePosition);
     };
 
-    /** @param {MouseEvent} event */
-    const onMouseUp = (event) => {
+    /** @param {PointerEvent} event */
+    const onPointerUp = (event) => {
       if (event.button !== 0 || !startWorld) return;
       event.preventDefault();
       event.stopPropagation();
@@ -126,9 +128,9 @@ export function pickCanvasRectangle({ signal } = {}) {
       if (done) return;   // idempotent — safe to call from any exit path
       done = true;
       _pickInProgress = false;
-      view.removeEventListener("mousedown", onMouseDown, true);
-      document.removeEventListener("mousemove", onMouseMove, true);
-      document.removeEventListener("mouseup", onMouseUp, true);
+      view.removeEventListener("pointerdown", onPointerDown, true);
+      document.removeEventListener("pointermove", onPointerMove, true);
+      document.removeEventListener("pointerup", onPointerUp, true);
       document.removeEventListener("keydown", onKey, true);
       signal?.removeEventListener("abort", onAbort);
       document.body.classList.remove("da-region-picking");
@@ -142,9 +144,9 @@ export function pickCanvasRectangle({ signal } = {}) {
     };
 
     _pickInProgress = true;
-    view.addEventListener("mousedown", onMouseDown, true);
-    document.addEventListener("mousemove", onMouseMove, true);
-    document.addEventListener("mouseup", onMouseUp, true);
+    view.addEventListener("pointerdown", onPointerDown, true);
+    document.addEventListener("pointermove", onPointerMove, true);
+    document.addEventListener("pointerup", onPointerUp, true);
     document.addEventListener("keydown", onKey, true);
     signal?.addEventListener("abort", onAbort, { once: true });
     document.body.classList.add("da-region-picking");
