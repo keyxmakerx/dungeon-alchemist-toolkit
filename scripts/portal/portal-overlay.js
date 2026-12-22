@@ -18,7 +18,7 @@ import { t } from "../util.js";
 
 /** @type {PIXI.Graphics|null} */
 let _overlay = null;
-/** @type {PIXI.Container|null} Sibling layer for text (icons, labels, badges). */
+/** @type {PIXI.Container|null} Sibling layer for text (labels, badges). */
 let _labels = null;
 let _drawDebounce = null;
 /** Pending requestAnimationFrame/timeout id for the fast (drag) redraw path. */
@@ -122,7 +122,7 @@ export function drawPortalOverlay() {
 
     // The same-floor connecting line is a bold editing aid while you're on the
     // Regions layer, but clutters normal play — so fade it to a faint hint
-    // elsewhere. The portal rings/icons and the ↑/↓ cross-floor badges stay full
+    // elsewhere. The portal rings and the ↑/↓ cross-floor badges stay full
     // (they mark where the portals are, and — for stacked stairs — which way they go).
     // Use canvas.activeLayer (the canonical "which layer is active" signal), with the
     // layer's own `active` flag as a fallback for builds where they differ.
@@ -150,8 +150,7 @@ export function drawPortalOverlay() {
       const offLevel = [];
       for (const e of entries) {
         // Membership, not equality: a legacy region bound to several floors rings
-        // on each floor it touches. A normal portal is single-level (levels:[id]),
-        // so this is identical to the old equality check for it.
+        // on each floor it touches. A normal portal is on one floor only.
         const lids = regionLevelIds(e.region);
         if (!currentLevel || lids.length === 0 || lids.includes(currentLevel)) onLevel.push(e);
         else offLevel.push(e);

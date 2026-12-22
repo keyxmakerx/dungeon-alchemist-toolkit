@@ -4,7 +4,7 @@
  */
 
 /**
- * Return the active scene's levels sorted by their bottom elevation ascending.
+ * Return a scene's levels sorted by their bottom elevation ascending.
  * Bottom-most floor first, top-most last — so caller indices correspond to
  * "going up = +1, going down = -1" semantics.
  *
@@ -46,7 +46,7 @@ export function getInitialLevelId(scene) {
  * surfaces: the canvas's viewed level, then the user's, then the scene's
  * configured initial level, then the bottom-most floor. Each is probed
  * defensively — a build that lacks one falls through to the next, so the worst
- * case is the bottom-level fallback (the prior effective behavior, never a crash).
+ * case is the bottom-most floor, never a crash.
  *
  * @param {Scene} scene
  * @returns {string|null} Level `_id`, or null if the scene has no levels.

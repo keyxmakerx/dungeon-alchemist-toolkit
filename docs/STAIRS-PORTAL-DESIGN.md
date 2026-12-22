@@ -1,15 +1,13 @@
 # Stairs / Portal System: Design
 
-Data model and rationale. File names, hooks and the public API are in
-`docs/ARCHITECTURE.md`. Live verification is #17. The older one-region
-`changeLevel` tool is retired; areas it made can be adopted.
+Data model and rationale. File names and the public API are in
+`docs/ARCHITECTURE.md`. The live checks are in #17.
 
 ## Decisions
 
-- Go native. The movement engine is the native v14 `teleportToken` Region
-  behavior on native Scene Levels; this module adds linking, management and
-  overlays.
-- No socketlib dependency. Native behaviors cover movement and confirm.
+- The movement engine is Foundry's own `teleportToken` Region behavior on native
+  Scene Levels, confirm box included. The module adds linking, a list and
+  overlays, and needs no socket library.
 - The common stair is one action: a stairwell placed at the same spot on
   every floor it serves (`DA.AddStairs()`). Anything else is placed an end
   at a time, or made by linking two selected Regions (`DA.LinkStairs()`).
@@ -17,9 +15,8 @@ Data model and rationale. File names, hooks and the public API are in
 - A stairwell is not a special kind of stair. It makes the same linked
   Regions as placing each end by hand, so every end can be moved, edited or
   deleted on its own afterwards.
-- Editing is first-class through the Level Manager's Stairs tab, the one
-  list of stairs.
-- Do not duplicate the native Levels tab or Placeables tab.
+- The Level Manager's Stairs tab is the one list of stairs. The native Levels
+  and Placeables tabs are not duplicated.
 
 ## Why not `changeLevel`
 
@@ -38,34 +35,40 @@ linked Region(s). Linked portals form a group sharing a `linkId`.
 | `teleport` | Link on the same level | confirm, destination name revealed, visible |
 | `trap` | One-way, auto on enter | silent, hidden, no return behavior |
 
-The module's own data is one region flag,
-`flags["dungeon-alchemist-toolkit"].portal` = `{ linkId, label, mode, role }`
-(`role` is `entrance` or `destination`). Everything else lives in the native
-behavior and the Region. `buildTeleportBehavior` (`portal-core.js`) is the only
+The module's own data is one Region flag,
+`flags["dungeon-alchemist-toolkit"].portal` =
+`{ linkId, label, mode, role, twoWay }`. `role` is `entrance` or `destination`.
+`twoWay` can be missing on an older link; its direction is then read from its
+ends' behaviors (`linkLeadsBack`). Everything else lives in the native
+behavior and the Region.
+
+`buildTeleportBehavior` (`portal-core.js`) is the only
 place that builds the behavior payload; it reads the live schema and emits only
 fields it declares (plural `destinations` preferred). More than one destination
 forces the picker so native never chooses at random. Region visibility to
 players is the native `hidden` field.
 
-Every link has a `linkId` stamped on each member. Regions that carry a
-`changeLevel` behavior and no link (the retired tool's, Dungeon Alchemist's own
-stairs after Foundry's Import Data) get a synthetic `legacy:` link id and are
-listed as "not adopted yet", with **Adopt** (mint a `linkId`, keep the transit
-behavior) and **Delete**. With two or more, **Adopt all** replaces each with a
-linked stairwell at the same rectangle on the same floors.
+Regions that carry a `changeLevel` behavior and no link (made by the retired
+region tool, or Dungeon Alchemist's own stairs after Foundry's Import Data) get
+a synthetic `legacy:` link id and are listed as "not adopted yet":
+
+- **Adopt** gives the Region a `linkId` and keeps its `changeLevel` behavior
+  until it joins a teleport link. Both at once would move a token twice.
+- **Adopt all** swaps each for a linked stairwell at the same rectangle on the
+  same floors.
 
 ## Native v14 surface
 
 | Native feature | Stance |
 |---|---|
 | Scene Levels + Levels tab | Build on. Stairs target Levels; level editing beyond the Level Manager defers to the native tab (*Foundry's Levels tab*). |
-| `viewLevel` / `cycleLevel` | Use for "switch to level" (`levels.js`). No custom level switching. |
+| `viewLevel` | Used to switch floors (`levels.js`). No custom level switching. |
 | Regions V2 | Portals are Regions; any native shape works. |
 | `TeleportToken` | The movement engine. |
 | `ChangeLevel` | Not used for new stairs. Regions that carry it are listed and can be adopted. Dungeon Alchemist's own `changeLevel` stairs become linked stairwells when its one-file export is imported, or with **Adopt all**. |
 | `DefineSurface` | Not reimplemented. |
 | Placeables tab | Not duplicated. The Stairs tab is stairs-only, cross-level, with linking. |
-| Fog of war | Nothing to add. Foundry keeps explored fog per scene, floor and user, so a token that changes floor uncovers that floor's own fog. A teleport within one floor stays on one fog sheet. |
+| Fog of war | Nothing to add. Foundry keeps explored fog per scene, floor and user. |
 | Token movement and pathfinding | Used as they are for the players' click-to-walk (`Token#findMovementPath`, `TokenDocument#move`). |
 
 ## Creation and linking
@@ -112,22 +115,25 @@ join, and marks a floor that cannot be reached from the start floor.
 ## Player overlay
 
 A label over a stair the player's own token is near and can see. Clicking it
-walks that token to the stair: the path comes from Foundry's own pathfinder,
-and the token is moved only when that path reaches the stair, so a wall or a
-locked door stops the walk exactly as it would stop a drag. The click never
-teleports anything itself; the stair fires as native `teleportToken` when the
-token walks in. A player can already drag their own token onto a stair, so
-the click grants nothing new. Hidden (trap) regions, and the far end of a
-one-way stair, never show a label. With no pathfinder available the label is
-a hint and moves nothing. Budget: own token only, current-level portals only,
-proximity cull before the sight test, debounced on move.
+walks that token to the stair along a path from Foundry's own pathfinder.
+
+- The token moves only when that path reaches the stair, so a wall or a locked
+  door stops the walk as it would stop a drag. The click grants nothing a drag
+  doesn't.
+- The click never teleports anything. The stair fires as native
+  `teleportToken` when the token walks in.
+- Hidden (trap) Regions and the far end of a one-way stair never show a label.
+- With no pathfinder available the label is a hint and moves nothing.
+- Only the player's own token and stairs on the current floor count, and the
+  distance test runs before the sight test.
 
 ## GM overlay
 
-On `canvasReady`, level change and Region CRUD: a ring per portal end, a
-translucent line plus label between ends on the same level, and an arrow badge
-("Floor 2") when the partner is on another level. Redraws on events, never per
-frame.
+A ring per stair end, a translucent line and label between ends on the same
+floor, and an arrow badge naming the floor when the other end is on another one.
+It redraws on events, and at most once per frame while an end is dragged. It
+follows a floor switched through the toolkit; one switched with Foundry's own
+controls doesn't redraw it yet (#12).
 
 ## Live-v14 verification
 

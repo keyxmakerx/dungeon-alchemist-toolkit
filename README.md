@@ -1,6 +1,6 @@
 # Dungeon Alchemist Toolkit
 
-Foundry VTT v14 module that imports a Dungeon Alchemist multi-level export and creates a Scene using native v14 Scene Levels.
+A Foundry VTT v14 module that turns a multi-floor Dungeon Alchemist map into one Foundry scene, with each floor as a native Scene Level, and joins the floors with stairs players can use.
 
 <p align="center"><img width="900" src="docs/preview.webp"></p>
 
@@ -12,12 +12,13 @@ Dungeon Alchemist exports multi-floor maps as sibling file pairs: one image and 
 
 <p align="center"><img width="900" src="docs/importer-preview.webp"></p>
 
-The module reads all pairs in a folder, parses each JSON for walls, doors and lights, and creates one Scene where each floor is a native **Scene Level** (new in Foundry v14). Walls, doors and lights are bound to their level and only act when that floor is active. Windows let sight and light through, and secret doors stay secret doors.
+The module reads all pairs in a folder, takes the walls, doors and lights from each JSON, and creates one Scene where each floor is a native **Scene Level** (new in Foundry v14). Walls, doors and lights belong to their floor. Windows let sight and light through, and secret doors stay secret doors. Rain and snow stay off every floor that has another floor above it.
 
 ## Requirements
 
 - One map per export folder: the importer pairs every image/video with a sibling `.json` by filename stem. It warns if a folder holds more than one map. Dungeon Alchemist's one-file **Foundry V14** export is a single `.json` on its own (see below).
 - Foundry VTT v14 or later (native Levels).
+- Floors that show other floors through them (openings, balconies) aren't set up from a folder export. The import warns when it finds one, and you set it in Foundry's Levels tab. The one-file export keeps this.
 - Video floors: keep maps under Foundry's recommended ~30 fps and ~50 MB. A placed video map may need one click on the canvas before it plays (Foundry behavior).
 
 ## Features
@@ -46,7 +47,7 @@ After the import the new scene opens with the Level Manager beside it, showing a
 
 The toolkit's home window, GM only. Open it from the toolbar button in the Token controls (switch it off with the *Toolbar button* client setting), from **Floors and stairs** in a scene's right-click menu in the Scenes sidebar, from Module Settings, or with `DA.open()`. It follows the scene you are viewing; opened from a scene's menu it stays on that scene. Every change saves as you make it.
 
-- **Floors** tab: the building from the side. Each floor is a slab, top floor first; each stair is a bar beside the floors it joins (green stairs, blue teleport, red trap, dashed for one made with the old tool). A floor that cannot be reached from the start floor says *No way up yet* or *No way down yet*. Click a floor to view it; below the picture you can rename it, replace its image, remove it, set its height, make it the start floor, move it up or down, and add stairs on it. **Add a floor** and a shortcut to **Foundry's Levels tab** (what each floor shows of the others) are at the bottom. A scene whose floor pictures are stored inside it (Foundry's own Import Data of the Foundry V14 export) shows a note with **Save as files**.
+- **Floors** tab: the building from the side. Each floor is a slab, top floor first; each stair is a bar beside the floors it joins (green stairs, blue teleport, red trap, dashed for one not adopted yet). A floor that cannot be reached from the start floor says *No way up yet* or *No way down yet*. Click a floor to view it; below the picture you can rename it, replace its image, remove it, set its height, make it the start floor, move it up or down, add stairs on it, and choose what its windows do: *See-through*, *Up close* (only from the next square), *Solid* or *Shutters* (a door players open). The choice changes the windows you have selected on the map, or all of the floor's when none are. **Add a floor** and a shortcut to **Foundry's Levels tab** (what each floor shows of the others) are at the bottom. A scene whose floor pictures are stored inside it (Foundry's own Import Data of the Foundry V14 export) shows a note with **Save as files**.
 - **Stairs** tab: every stair, teleport and trap in the scene, with **Go to**, **Edit**, **Add a floor** and **Delete**. Floor-change areas made with the old region tool or brought in with Foundry's own Import Data are listed here too, marked *not adopted yet*, with **Adopt**; with two or more, **Adopt all** replaces each with a stair the Level Manager can edit, at the same place and on the same floors. Below them, the roads from this scene to others, with **Add a road**.
 
 ### Stairs (`DA.AddStairs()`)
@@ -58,13 +59,15 @@ Linked travel between floors, or within one, built on Foundry v14's native `tele
 - Every floor of a stair is joined to every other, so stepping on any end offers each of the rest. Any end is an ordinary Foundry Region: drag it to nudge it, and deleting one end with Foundry's own tools removes it from the other ends.
 - **For players:** a label shows over a stair their token is near and can see. Clicking it walks their own token there along a path Foundry finds, so walls and locked doors stop it as they would a drag, and the stair then works exactly as if they had walked. Traps, and the far end of a one-way stair, show no label.
 
-Fog of war needs nothing from the toolkit: Foundry v14 keeps explored fog per floor, so a token that changes floor uncovers that floor's own fog.
+Foundry v14 keeps explored fog per floor, so a token that changes floor uncovers that floor's own fog.
 
 Foundry behaviors, not bugs here: two linked teleport regions can ping-pong a token, and the GM's view does not always follow a token's cross-level teleport.
 
-> **Status:** pending live confirmation in a running v14 world (no Foundry runtime in CI), #17. Design: `docs/STAIRS-PORTAL-DESIGN.md`; code map: `docs/ARCHITECTURE.md`.
+> **Status:** the automated tests cover the logic, not Foundry itself. The checks in a running v14 world are still open (#17, #42). Design: `docs/STAIRS-PORTAL-DESIGN.md`; code map: `docs/ARCHITECTURE.md`.
 
 ### Roads between scenes (`DA.AddRoad()`)
+
+> Newer than release 0.7.0.
 
 Stairs join floors inside one scene; a road joins two scenes. The party walks onto a road sign at the edge of one map and arrives on another.
 
@@ -86,24 +89,25 @@ DA.Importer();          // open the import window
 DA.AddStairs();         // a stairwell in one go; DA.AddStairs({ mode, label, twoWay }) places each end by hand
 DA.LinkStairs();        // link two selected Regions into a pair
 DA.AddFloorToLink(id);  // add another floor to an existing stair
-DA.AddRoad();           // a road from the scene you are viewing to another scene
+DA.AddRoad();           // a road from the scene you are viewing to another scene (newer than 0.7.0)
+DA.UnpackScenePictures(); // save pictures stored inside the viewed scene as files
 DA.StairsManager();     // retired: opens the Level Manager's Stairs tab
 DA.AddRegion();         // retired: opens the Level Manager's Stairs tab
 ```
 
-# 📦 Installation
+# Installation
 
-Install via the Foundry VTT Module browser or use this manifest link:
+In Foundry's setup screen, open **Add-on Modules**, press **Install Module** and paste this manifest link:
 
-```javascript
+```text
 https://github.com/keyxmakerx/dungeon-alchemist-toolkit/releases/latest/download/module.json
 ```
 
-# ⚖️ Credits & License
+# Credits & License
 
 * **Code License:** GNU GPLv3.
 
-* **Based on** [da-level-importer](https://github.com/brunocalado/da-level-importer) by **Bruno Calado (Mestre Digital)**, used and extended under GPLv3. *Dungeon Alchemist Toolkit* is an independent fork that substantially expands the original — see NOTICE.
+* **Based on** [da-level-importer](https://github.com/brunocalado/da-level-importer) by **Bruno Calado (Mestre Digital)**, used and extended under GPLv3. *Dungeon Alchemist Toolkit* is an independent fork that substantially expands the original; see NOTICE.
 
 * **Demo:** The maps are from Dungeon Alchemist and are under their license: https://www.dungeonalchemist.com/terms-of-use
 

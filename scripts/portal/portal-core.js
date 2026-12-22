@@ -5,8 +5,8 @@
  * Behavior (see docs/STAIRS-PORTAL-DESIGN.md); native does the actual move,
  * multi-destination support and confirm dialog. This module adds a one-call
  * way to create a linked pair/group of portal regions, wire their
- * `destinations` at each other, and stamp a `flags` marker so the Manager and
- * GM overlay can find and group them.
+ * `destinations` at each other, and stamp a `flags` marker so the Level Manager
+ * and GM overlay can find and group them.
  *
  * `buildTeleportBehavior` reads the live behavior schema
  * (`CONFIG.RegionBehavior.dataModels.teleportToken.schema`) and emits only the
@@ -60,7 +60,7 @@ export function regionUuid(region) {
 /**
  * Read our portal flag off a Region (or null if it isn't a portal).
  * @param {RegionDocument} region
- * @returns {{linkId:string,label:string,mode:string,role:string}|null}
+ * @returns {{linkId:string,label:string,mode:string,role:string,twoWay?:boolean}|null}
  */
 export function getPortalFlag(region) {
   if (!region) return null;
@@ -88,10 +88,9 @@ export function getRegionBehaviors(region) {
 
 /**
  * A "legacy" stair region: a Region that acts as a floor transit (has a
- * `changeLevel` behavior) but carries no portal flag — the output of the old
- * `createMultiLevelRegion`/`DA.AddRegion` tool. These render on the canvas but
- * were invisible to the flag-based manager; we surface them so they can be
- * adopted or removed.
+ * `changeLevel` behavior) but carries no portal flag: made by the retired
+ * region tool, or Dungeon Alchemist's own stairs after Foundry's Import Data.
+ * They are listed so they can be adopted or removed.
  * @param {RegionDocument} region
  * @returns {boolean}
  */
@@ -151,7 +150,7 @@ export function getPortalLinkGroups(scene) {
   const groups = new Map();
   // includeLegacy: surface legacy changeLevel regions too. Each gets a unique
   // synthetic linkId, so it forms its own single-entry group and the existing
-  // display loops (dashboard, manager, overlay) render it unchanged.
+  // display loops (Level Manager, overlay) render it unchanged.
   for (const entry of getScenePortals(scene, { includeLegacy: true })) {
     const id = entry.portal?.linkId;
     if (!id) continue;
@@ -341,7 +340,7 @@ export async function replaceTeleportBehavior(region, targets, preset, message =
 
 /**
  * Wire a set of regions into one portal link — the single write path shared by
- * create, direct-connect, and the Manager's link editor. `regions[0]` is the
+ * create, direct-connect, and the Level Manager's Edit. `regions[0]` is the
  * entrance; `regions[1..]` are destinations. Idempotent: reuses an existing
  * `linkId` if any input region already has one, upserts the portal flag, applies
  * the mode's look (color; a trap hides its entrance), and REPLACES each region's
@@ -375,7 +374,7 @@ export async function bindPortals({ regions, mode = "stairs", label = "Stairs", 
     try { await region.update({ color: preset.color, ...hiddenChange({ mode, isEntrance, previous }) }); } catch (_) { /* non-fatal */ }
     // Full mesh when two-way: every end reaches every OTHER end, so a spiral
     // staircase's floors all interconnect (from any floor, pick any other). One-way
-    // (trap): only the entrance reaches the rest. For 2 ends this is unchanged.
+    // (trap): only the entrance reaches the rest.
     const targets = bidirectional
       ? uuids.filter((_, j) => j !== i)
       : (isEntrance ? uuids.slice(1) : []);
@@ -389,15 +388,15 @@ export async function bindPortals({ regions, mode = "stairs", label = "Stairs", 
  *
  * `segments[0]` is the entrance; `segments[1..]` are destination(s). Entering the
  * entrance offers those destination(s) (a confirm/picker when `choice`). When
- * `twoWay`, each destination also links back to the entrance.
+ * `twoWay`, every end also reaches every other end.
  *
  * @param {object} params
  * @param {Scene} params.scene
  * @param {Array<{x:number,y:number,width:number,height:number,levelId:string}>} params.segments
  *        At least 2 (entrance + ≥1 destination).
  * @param {"stairs"|"teleport"|"trap"} [params.mode="stairs"]
- * @param {string} [params.label="Stairs"]  Player-facing name (the region name).
- * @param {boolean} [params.twoWay=true]     Destinations link back to the entrance.
+ * @param {string} [params.label="Stairs"]  The link's name.
+ * @param {boolean} [params.twoWay=true]     Every end reaches every other.
  * @returns {Promise<RegionDocument[]>} The created portal regions (entrance first).
  */
 export async function createLinkedStairs({ scene, segments, mode = "stairs", label = "Stairs", twoWay = true }) {

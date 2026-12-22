@@ -174,8 +174,7 @@ export function collectFloorPairs(files) {
     }
     return a.seq - b.seq;
   });
-  // Carry the orphan list so importFolder can surface it to the GM (the dialog
-  // ignores this property).
+  // Carry the orphan list so the import and its window can tell the GM.
   pairs.orphans = orphans;
   return pairs;
 }
