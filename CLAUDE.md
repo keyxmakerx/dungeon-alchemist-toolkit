@@ -51,8 +51,8 @@ the `v`), which builds first and creates the release with its files. Never publi
 - GM-gate every write path (`requireGM()` from `scripts/util.js`).
 - Build on native Foundry APIs (Scene Levels, Regions V2, `teleportToken`,
   level-aware navigation) — never scrape native DOM, never duplicate a native
-  editor. Defer authoritative editing (level deletion, cross-level
-  visibility) to Foundry's native Levels tab.
+  editor. What each floor shows of the others is edited in Foundry's native
+  Levels tab.
 - Validate/clamp untrusted Dungeon Alchemist JSON before writing it into a
   Scene; one bad floor entry must never abort the whole import.
 - Every user-facing flow is wrapped in try/catch with a clear
