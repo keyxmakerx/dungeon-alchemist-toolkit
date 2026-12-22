@@ -1,5 +1,5 @@
 /**
- * Canvas rectangle picker for placing a stair. Lets the user click (drops a
+ * Canvas rectangle picker for placing a stair or a road. Lets the user click (drops a
  * 1-grid square) or drag (sweeps a rectangle) to place a region footprint, with
  * a live preview; Escape — or an external AbortSignal — cancels.
  */
@@ -13,7 +13,7 @@ let _pickInProgress = false;
  * `{x, y, width, height}`. Escape or aborting `signal` rejects with `"cancelled"`.
  *
  * Listeners attach in capture phase to pre-empt Foundry's own canvas pointer
- * handlers; `mousemove`/`mouseup` live on `document` so a release outside the
+ * handlers; `pointermove`/`pointerup` live on `document` so a release outside the
  * canvas still resolves. The preview `PIXI.Graphics` is destroyed by the
  * single idempotent `cleanup()` run on every exit path.
  *

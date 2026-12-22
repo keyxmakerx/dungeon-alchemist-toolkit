@@ -34,6 +34,8 @@ function pickedWindowIds(scene, windows) {
   return (canvas?.walls?.controlled ?? []).map((p) => p.document?.id).filter((id) => ids.has(id));
 }
 
+let busy = false;
+
 /**
  * Give the floor's windows one mode: the ones selected on the map if any are,
  * otherwise all of them. Returns how many windows were not already in that mode.
@@ -42,8 +44,6 @@ function pickedWindowIds(scene, windows) {
  * @param {string} levelId
  * @param {string} mode  One of WINDOW_MODES.
  */
-let busy = false;
-
 export async function applyWindowMode(scene, levelId, mode) {
   if (!requireGM()) return 0;
   // A second click while the first is still writing would lay a second shutter.

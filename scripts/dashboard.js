@@ -55,7 +55,7 @@ function describeLink(linkId, entries, levelsAsc) {
   // Entrance first, so a one-way stair reads in the direction it travels.
   const ordered = entries.slice().sort((a, b) =>
     Number(b.portal?.role === "entrance") - Number(a.portal?.role === "entrance"));
-  // A stair made with the old tool is one Region on several floors.
+  // A stair not adopted yet is one Region on several floors.
   const solo = entries.length === 1 && regionLevelIds(entries[0].region).length > 1;
   const ends = solo
     ? regionLevelIds(entries[0].region).map((levelId) => ({ regionId: entries[0].region.id, levelId }))
@@ -679,7 +679,7 @@ export class DALevelManager extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  /** Take a stair made with the old tool into the list as a managed stair. */
+  /** Adopt a floor-change Region as a stair of ours. */
   static async #onAdoptStair(_event, target) {
     try {
       await adoptLegacyRegion(this.scene, target?.dataset?.linkId);

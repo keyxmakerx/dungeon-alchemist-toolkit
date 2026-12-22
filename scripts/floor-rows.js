@@ -1,7 +1,5 @@
 /**
- * Shared floor-row building blocks used by the importer and the Level Manager
- * dashboard, kept separate from importer-dialog.js so the dashboard can reuse
- * the thumbnail builder without depending on that dialog.
+ * The floor thumbnail in the import window's rows, still or video.
  */
 
 import { isVideoPath } from "./da-importer.js";

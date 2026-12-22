@@ -41,7 +41,7 @@ export function exportFileNames(names) {
 
 /**
  * Which kind of export a list of file names holds: "floors" when pictures and
- * .json files pair up (that wins, as before), "scene" when there are no pairs
+ * .json files pair up (that wins), "scene" when there are no pairs
  * and exactly one .json (the one-file Foundry V14 export), else null. Whether
  * that one .json really is a scene is checked by reading it.
  *

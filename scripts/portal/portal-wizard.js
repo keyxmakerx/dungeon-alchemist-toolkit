@@ -115,9 +115,9 @@ export async function addStairsInteractive(scene = canvas?.scene, { entrance = n
 
 /**
  * Guided place-then-link: a persistent banner walks the GM through placing the
- * entrance, then the exit, each on a floor chosen from the banner's picker. The
- * two placements become a linked teleport pair (same floor on both = a same-map
- * teleport). The bound levels are the GM's explicit picker choices.
+ * entrance, then each other end, on floors chosen from the banner's picker, until
+ * Done. All the ends become one linked stair (both ends on one floor = a teleport
+ * within that floor).
  *
  * @param {Scene} [scene=canvas.scene]
  * @param {object} [opts]
@@ -461,7 +461,7 @@ export async function startStairwell(scene = canvas?.scene) {
 /**
  * Add another floor to an EXISTING stair/portal link: the same guided placement
  * as a new stair, but seeded from the link (inherits its type/label, ghosts its
- * current footprints for alignment) and finishing after a single new floor.
+ * current footprints for alignment) and one new floor is enough to finish.
  *
  * @param {Scene} scene
  * @param {string} linkId

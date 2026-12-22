@@ -2,8 +2,7 @@
  * Unit tests for the DA folder → floor grouping contract.
  *
  * Runs against the REAL shipping module (scripts/floor-grouping.js) — no Foundry
- * runtime needed, since that module is pure. This is the regression guard for the
- * "upload a folder → one scene with one level per floor" fix.
+ * runtime needed, since that module is pure.
  *
  *   Run:  node test/floor-grouping.test.mjs
  */
