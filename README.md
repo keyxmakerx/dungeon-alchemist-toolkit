@@ -67,8 +67,6 @@ Foundry behaviors, not bugs here: two linked teleport regions can ping-pong a to
 
 ### Roads between scenes (`DA.AddRoad()`)
 
-> Newer than release 0.7.0.
-
 Stairs join floors inside one scene; a road joins two scenes. The party walks onto a road sign at the edge of one map and arrives on another.
 
 - **Setting one up.** In the Level Manager's Stairs tab, press **Add a road**. Drag the road on the map you are viewing, pick the scene it leads to and how people travel, then drag where the party arrives: your map switches to that scene for this step and comes back afterwards (players' views don't move). A road back is made at the same time unless you untick it. Each end shows a sign naming the other scene, such as *To Saltreach Docks*; you can type your own.
@@ -89,7 +87,7 @@ DA.Importer();          // open the import window
 DA.AddStairs();         // a stairwell in one go; DA.AddStairs({ mode, label, twoWay }) places each end by hand
 DA.LinkStairs();        // link two selected Regions into a pair
 DA.AddFloorToLink(id);  // add another floor to an existing stair
-DA.AddRoad();           // a road from the scene you are viewing to another scene (newer than 0.7.0)
+DA.AddRoad();           // a road from the scene you are viewing to another scene
 DA.UnpackScenePictures(); // save pictures stored inside the viewed scene as files
 DA.StairsManager();     // retired: opens the Level Manager's Stairs tab
 DA.AddRegion();         // retired: opens the Level Manager's Stairs tab

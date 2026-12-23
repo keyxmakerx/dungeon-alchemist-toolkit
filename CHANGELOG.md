@@ -1,4 +1,4 @@
-# Unreleased
+# 0.8.0
 
 ## [Added]
 - **Roads between scenes.** Stairs join floors; a road joins two maps. In the
@@ -21,6 +21,12 @@
   two maps, removes the other end too.
 - A game master has to be connected for a gathered party to travel and for
   players' views to follow; without one nobody moves and players are told so.
+
+## [Fixed]
+- An old stair that was adopted and then linked no longer moves a token twice:
+  linking it takes the old change-floor behavior off.
+- Placing a stair by dragging no longer also drags or selects on Foundry's map
+  underneath.
 
 # 0.7.0
 
